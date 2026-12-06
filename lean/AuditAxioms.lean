@@ -1,0 +1,21 @@
+import MimoFirCalibration
+
+#print axioms MimoFirCalibration.root_count_obstruction
+#print axioms MimoFirCalibration.invariant_line_obstruction
+#print axioms MimoFirCalibration.bernstein_nonneg_of_coeffs_nonneg
+#print axioms MimoFirCalibration.bernstein_pos_of_lower_bound
+#print axioms MimoFirCalibration.d2_symmetry_and_noncommutativity
+#print axioms MimoFirCalibration.d2_tangential_pass_constraints
+#print axioms MimoFirCalibration.d2_full_spark_all_six_pairs
+#print axioms MimoFirCalibration.d2_bernstein_sylvester_bound
+#print axioms MimoFirCalibration.d2_five_tap_fir_identity
+#print axioms MimoFirCalibration.d2_robust_calibration_constants
+#print axioms MimoFirCalibration.d3_symmetry_and_noncommutativity
+#print axioms MimoFirCalibration.d3_tangential_pass_constraints
+#print axioms MimoFirCalibration.d3_full_spark_all_ten_triples
+#print axioms MimoFirCalibration.d3_bernstein_sylvester_bound
+#print axioms MimoFirCalibration.d3_five_tap_fir_identity
+#print axioms MimoFirCalibration.d3_strict_reducible_and_robust_constants
+#print axioms MimoFirCalibration.affine_precursor_certified
+#print axioms MimoFirCalibration.theorem21_envelope_inequalities
+#print axioms MimoFirCalibration.node_separation_ratios_all_N

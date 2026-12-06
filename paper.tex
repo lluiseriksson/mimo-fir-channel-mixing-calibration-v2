@@ -1,0 +1,835 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[top=0.95in,bottom=0.95in,left=1.10in,right=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\F}{\mathrm{F}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\arcosh}{arcosh}
+
+\title{\bfseries Irreducible Channel Mixing and Exponential Calibration Laws for Matrix-Polynomial and Linear-Phase MIMO FIR Filters}
+
+\author{%
+  Lluis Eriksson\\
+  \small Independent Researcher, \"Ostersund, Sweden\\
+  \small \texttt{editor@airr.science}
+}
+
+\date{6 December 2026 \\
+\small Version 2 (Revision of AIRR Record \href{https://airr.science/papers/ARR-2026-26MRFNJPNM82XVWG/}{\texttt{ARR-2026-26MRFNJPNM82XVWG}})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Scalar Chebyshev filtering applies the same polynomial to every column of a block Krylov iterate, while simultaneously diagonalizable matrix coefficients reduce to independent scalar filters after a single orthogonal channel rotation. We study the broader class of real-symmetric matrix-polynomial filters under exact and approximate tangential pass constraints $P(\lambda_j) v_j = v_j$ ($1 \le j \le M$) and stopband leakage $\rho(P) = \sup_{x \in I_-} \|P(x)\|_{\op}$, where $\|\cdot\|_{\op}$ denotes the Euclidean-induced spectral norm. Already at fixed channel dimension $d=3$ and $M = N + 3$, we construct rationally generated full-spark unit signatures with explicit margin $\gamma_N \ge 2^{-27N}/(24(N+4)^6)$ for which an irreducible real-symmetric degree-$N$ filter achieves stopband leakage $O(e^{-cN})$ with $c = (2\arcosh(3) - \log(36e/5))/3 > 0$. By contrast, every exactly calibrated real-symmetric coefficient family admitting any common nontrivial invariant channel subspace has leakage at least $1$; this reducible comparator strictly contains the pairwise-commuting class and permits a coupled, noncommuting $2 \times 2$ block. A quantitative stability theorem extends the obstruction to approximately reducible filters by charging both calibration residual $\delta$ and sampled off-block coupling $\beta_u$ at a single-exponential scale $e^{-O(N)}$, avoiding superexponential $e^{-\Theta(N\log N)}$ loss by retaining the factorial in Lagrange cardinal denominators. This exponential calibration scale is unavoidable: for arbitrary pass nodes in $[1,7/2]$ and arbitrary unit signatures, an explicit scalar binomial-tail polynomial attains both pass error and stopband leakage at most $e^{-2N/81}$ via Hoeffding's inequality and strictly below $e^{-N/39}$ via an elementary Chernoff bound, ruling out any $N$-independent calibration floor while showing that the irreducible construction hits the sharp $-\log\delta = \Theta(N)$ scale class. An affine cosine substitution transfers the exact and robust laws verbatim to fixed-latency reciprocal palindromic linear-phase MIMO FIR filters. We provide three self-contained exact rational certificates proved on the full continuum via Bernstein--Sylvester positivity without numerical solvers: a $d=2$ quadratic/five-tap witness ($\rho \le 25/32$, surviving $\delta + \beta_u < 7/1920$), a new small-denominator $d=3$ quadratic/five-tap witness demonstrating the strict commuting-versus-reducible-versus-irreducible hierarchy ($\rho < 9/10$, surviving $\delta + \beta_u < 1/1880$), and a fully printed data-grounded $d=3$ certificate calibrated from the public triaxial pump-vibration dataset VBL-VA001 ($\rho < 19/20$ on $[-1,-929/1000]$, surviving $\delta + \beta_u < 1/145500$, with pass-node residual amplification bounded explicitly and a corrected 1-based index specification relative to v1). Deterministic seeded block-Krylov benchmarks and a negative $18 \times 23$ grid-graph denoising control delimit practical scope. Standalone zero-Mathlib Lean 4.36.0 proofs (19 audited theorems, zero \texttt{sorry}, zero custom axioms) and an AST-audited zero-float SymPy suite are released at \url{https://github.com/lluiseriksson/mimo-fir-channel-mixing-calibration-v2} (tag \texttt{v1.0.0}, MIT License). Tangential matrix interpolation, MIMO FIR design, scalar two-band approximation, and convex SDP design are not claimed as new; the contribution is the fixed-degree reducible/irreducible separation together with its two-sided exponential calibration law.
+\end{abstract}
+
+\section{Problem, notation, and contribution}
+\label{sec:intro}
+
+Let
+\[
+  P(x) = \sum_{k=0}^{N} C_k x^k, \qquad C_k = C_k^\top \in \R^{d \times d},
+\]
+be a degree-$N$ real-symmetric matrix polynomial, and let $I_- = [-1, 0]$ denote a stopband. Throughout this paper, $\|v\|_2$ denotes the Euclidean norm on $\R^d$, $\|A\|_{\F}$ denotes the Frobenius norm, and $\|A\|_{\op} := \sup_{\|v\|_2 = 1} \|Av\|_2$ denotes the Euclidean-induced operator (spectral) norm. Given $M$ distinct pass points $\lambda_1, \dots, \lambda_M > 0$ and nonzero channel signatures $v_1, \dots, v_M \in \R^d$, we impose the tangential pass constraints
+\begin{equation}
+  \label{eq:pass}
+  P(\lambda_j) v_j = v_j, \qquad 1 \le j \le M,
+\end{equation}
+and measure stopband suppression by the worst-case leakage
+\begin{equation}
+  \label{eq:leakage}
+  \rho(P) := \sup_{x \in I_-} \|P(x)\|_{\op}.
+\end{equation}
+The coefficients $C_0, \dots, C_N$ are always real symmetric, so $P(x)$ is symmetric for every $x \in \R$, but they need not commute pairwise.
+
+Our principal comparator is the \emph{reducible symmetric} subclass: families $\{C_k\}_{k=0}^N$ sharing a common nonzero proper invariant subspace $W \subset \R^d$ ($0 < \dim W < d$). In dimension $d = 3$, symmetry makes having a common nontrivial invariant subspace equivalent to having a common invariant line $\R u$: take $W$ itself if $\dim W = 1$, or its invariant orthogonal complement $W^\perp$ if $\dim W = 2$. Crucially, a reducible $3 \times 3$ symmetric family may contain a fully coupled, noncommuting $2 \times 2$ block on $u^\perp$ while preserving $\R u$. Pairwise-commuting symmetric families form a strictly smaller subclass: they admit a complete common orthogonal eigenbasis and reduce to $d$ decoupled scalar polynomial filters after one fixed channel rotation. Thus at $d \ge 3$ we have the strict hierarchy
+\[
+  \{\text{pairwise-commuting symmetric}\}
+  \;\subsetneq\;
+  \{\text{reducible symmetric}\}
+  \;\subsetneq\;
+  \{\text{all real-symmetric}\}.
+\]
+(At $d=2$, every nontrivial invariant subspace has dimension $1$ and its orthogonal complement also has dimension $1$, so the first two classes coincide; at $d=3$ they separate strictly, as shown concretely in Section~\ref{sec:d3-witness}.)
+
+To quantify full-spark geometry and near-reducibility for unit signatures $v_1, \dots, v_M \in \R^3$, define the full-spark singular-value margin
+\begin{equation}
+  \label{eq:gamma}
+  \gamma(v_1, \dots, v_M) := \min_{|J| = 3} \sigma_{\min}\bigl([v_j]_{j \in J}\bigr),
+\end{equation}
+and for any unit channel direction $u \in \R^d$ and real-symmetric polynomial $Q$, define its sampled off-block coupling
+\begin{equation}
+  \label{eq:beta}
+  \beta_u(Q) := \max_{1 \le j \le M} \bigl\|(I - uu^\top) Q(\lambda_j) u\bigr\|_2.
+\end{equation}
+When all coefficients of $Q$ share the invariant line $\R u$, $\beta_u(Q) = 0$. Conversely, because $M > N$ and the $\lambda_j$ are distinct, $\beta_u(Q) = 0$ forces the degree-at-most-$N$ scalar polynomial $z^\top Q(x) u$ to vanish at $M > N$ points for every $z \perp u$, hence identically, so every coefficient $D_k$ preserves $\R u$. Thus $\beta_u(Q)$ is a directly evaluable algebraic relaxation of reducibility rather than a commutator surrogate.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_hierarchy_spectra.pdf}
+  \caption{Exact rational finite-degree witnesses beating the reducible symmetric obstruction floor ($\rho \ge 1$). (a) Stopband operator norm $\|P(x)\|_{\op}$ on $I_- = [-1, 0]$ for the $d=2$ quadratic witness ($\rho \le 25/32$, Proposition~\ref{prop:d2-gap}), the new $d=3$ quadratic witness ($\rho < 9/10$, Proposition~\ref{prop:d3-gap}), and the $d=2$ affine precursor ($\rho < 0.882$, Section~\ref{sec:affine}). (b) Equivalent five-tap palindromic reciprocal MIMO FIR frequency-response norms $\|H(e^{i\omega})\|_{\op}$ on $\omega \in [0,\pi]$ with stopband $[\arccos(-5/9), \pi]$ and passband nodes marked by dashed vertical lines.}
+  \label{fig:spectra}
+\end{figure}
+
+Our main result is a fixed-degree reducible/irreducible separation paired with a two-sided exponential calibration law. At $d = 3$ and $M = N + 3$, we construct rationally generated unit signatures with $\gamma_N \ge 2^{-27N}/(24(N+4)^6)$ for which an irreducible symmetric filter achieves $\rho(P_N) \le C e^{-cN}$, while every exactly calibrated reducible symmetric filter has $\rho(Q_N) \ge 1$ and every approximately calibrated, approximately reducible filter obeys a quantitative lower bound at combined error scale $\delta + \beta_u = e^{-O(N)}$. Conversely, a universal scalar binomial-tail filter achieves both stopband leakage and pass calibration residual $< e^{-N/39}$ (and $\le e^{-2N/81}$ by Hoeffding's inequality) for \emph{arbitrary} pass nodes in $[1, 7/2]$ and arbitrary unit signatures, ruling out any $N$-independent calibration floor and proving that $-\log\delta = \Theta(N)$ is the exact asymptotic scale class.
+
+\paragraph{Summary of Version 2 improvements over Version 1.}
+Relative to Version~1 of this record \cite{eriksson2026v1}, the present manuscript:
+\begin{enumerate}[nosep]
+  \item Tightens the asymptotic perturbation scale from $\varepsilon_N = 2^{-13N}$ to $\varepsilon_N = 2^{-9N}$ via sharper degree tracking ($m_g \le (2N+3)/3$ in Lemma~\ref{lem:base}), the AM--GM singular-value bound $\sigma_1\sigma_2 \le 3/2$ in Lemma~\ref{lem:fullspark}, and sharper off-diagonal cardinal separation ($S/n \le 4/5$ and operator-norm factor $3$ instead of $6$ in Lemma~\ref{lem:interp}), improving the full-spark margin $\gamma_N$ by a factor of $2 \cdot 2^{12N}$ from $2^{-39N}/(48(N+4)^6)$ to $2^{-27N}/(24(N+4)^6)$; and adds an elementary Chernoff--KL scalar barrier $< e^{-N/39}$ alongside Hoeffding's $e^{-2N/81}$ in Proposition~\ref{prop:scalar-barrier}.
+  \item Explicitly restores the hypothesis $N \ge 7$ in Lemma~\ref{lem:robust}, defines $\|\cdot\|_{\op}$ upfront, corrects the pass-eigenvalue typo $\lambda_4 = 2 \to 7/2$ in Section~\ref{sec:krylov}, and fixes Table~\ref{tab:vbl-controls} to separate the unique commuting solution $I_3$ (held-out residual $0$) from general reducible symmetric filters with coupled $2\times 2$ blocks.
+  \item Adds a new small-denominator exact $d=3$, $N=2$, $M=5$ rational certificate and five-tap MIMO FIR filter (Section~\ref{sec:d3-witness}) directly exhibiting the strict hierarchy $\{\text{commuting}\} \subsetneq \{\text{reducible}\} \subsetneq \{\text{symmetric}\}$ with continuum Bernstein--Sylvester proof ($\rho < 9/10$, surviving $\delta + \beta_u < 1/1880$).
+  \item Corrects a 0-based versus 1-based indexing error in Proposition~\ref{prop:vbl-cert} (the three fixed entries of $C_2$ are the 1-based $(2,2)$, $(2,3)$, and $(3,3)$ entries), prints all $18$ entries of $C_0, C_1, C_2$, replaces the 101-point grid+Lipschitz proof with a grid-free exact Bernstein--Sylvester proof tightening the VBL-VA001 bound from $< 24/25$ to $< 19/20$, derives an exact robustness threshold $\delta + \beta_u < 1/145500$, and certifies exact pass-node operator-norm bounds quantifying residual-cospectrum amplification under Lemma~\ref{lem:fdd}.
+  \item Replaces the single-lemma v1 script with a standalone zero-Mathlib Lean 4.36.0 formalization of 19 audited theorems (including arbitrary-degree root-count obstruction, arbitrary-degree Bernstein positivity, and complete continuum certificates for the $d=2$ and $d=3$ witnesses) plus an AST-audited zero-float SymPy suite and three vector PDF figures.
+\end{enumerate}
+
+\section{Main separation theorem and two-sided calibration law}
+\label{sec:main}
+
+\begin{theorem}[Robust exponential tangential separation]
+  \label{thm:main}
+  There are absolute constants $C, c > 0$ and $N_0 \in \N$ ($N_0 \ge 7$) such that for every $N \ge N_0$, with $d = 3$ and $M = N + 3$, one can choose distinct rational pass points $\lambda_1, \dots, \lambda_M \in [1, 7/2]$ and full-spark unit vectors $v_1, \dots, v_M \in \R^3$ satisfying
+  \begin{equation}
+    \label{eq:gamma-lb}
+    \gamma(v_1, \dots, v_M) \;\ge\; \gamma_N := \frac{2^{-27N}}{24(N+4)^6},
+  \end{equation}
+  with the following properties:
+  \begin{enumerate}[label=\textup{(\arabic*)}]
+    \item There exists a degree-$N$ polynomial $P_N(x) = \sum_{k=0}^N C_k x^k$ with real-symmetric coefficients satisfying \eqref{eq:pass} and
+    \[
+      \rho(P_N) \;\le\; C e^{-cN}.
+    \]
+    \item If a degree-$N$ polynomial $Q_N$ has real-symmetric coefficients admitting a common nonzero proper invariant subspace and satisfies \eqref{eq:pass}, then $\rho(Q_N) \ge 1$. If its coefficients commute pairwise, then $Q_N(x) = I_3$ for all $x \in \R$.
+    \item More generally, let $Q_N$ be any degree-$N$ real-symmetric polynomial obeying
+    \[
+      \max_{1 \le j \le M} \bigl\|(Q_N(\lambda_j) - I_3) v_j\bigr\|_2 \;\le\; \delta.
+    \]
+    Then, for every unit vector $u \in \R^3$, with $L_N := (24e/5)^N$,
+    \begin{equation}
+      \label{eq:robust-lb}
+      \rho(Q_N) \;\ge\; 1 - \frac{\sqrt{3}\, L_N}{\gamma_N}\bigl(\delta + \beta_u(Q_N)\bigr).
+    \end{equation}
+    Consequently $\rho(Q_N) \ge 3/4$ whenever $\delta + \beta_u(Q_N) \le \gamma_N / (4\sqrt{3}\, L_N)$ for some unit vector $u \in \R^3$.
+  \end{enumerate}
+  For every $N \ge N_0$, the coefficient family of $P_N$ is irreducible over $\R$; in particular, its coefficients cannot commute pairwise.
+\end{theorem}
+
+The admissible combined error in Theorem~\ref{thm:main}(3) decays single-exponentially as $e^{-O(N)}$. We prove Theorem~\ref{thm:main} in three lemmas (invariant-line obstruction, diagonal Chebyshev base filter, and full-spark rational perturbation) and then establish the matching single-exponential scalar barrier in Proposition~\ref{prop:scalar-barrier}.
+
+\subsection{The invariant-line obstruction}
+\label{sec:obstruction}
+
+\begin{lemma}[Exact invariant-line obstruction]
+  \label{lem:obstruction}
+  Let $M \ge d + N$, let $\lambda_1, \dots, \lambda_M \in \R$ be distinct, and let $v_1, \dots, v_M \in \R^d$ be full spark (every $d$-tuple spans $\R^d$). If $Q(x) = \sum_{k=0}^N D_k x^k$ has real-symmetric coefficients with a common unit eigenvector $u \in \R^d$ and satisfies $Q(\lambda_j) v_j = v_j$ for all $1 \le j \le M$, then $u^\top Q(x) u = 1$ for every $x \in \R$, and hence $\rho(Q) \ge 1$ whenever $0 \in I_-$. If the coefficients commute pairwise, then $Q(x) \equiv I_d$.
+\end{lemma}
+
+\begin{proof}
+  Set $q(x) := u^\top Q(x) u$, a real scalar polynomial of degree at most $N$. Symmetry and the common-eigenvector hypothesis give $Q(x) u = q(x) u$ for all $x$. Taking the inner product of $u$ with the $j$-th pass constraint yields
+  \[
+    (q(\lambda_j) - 1)\langle u, v_j\rangle = 0, \qquad 1 \le j \le M.
+  \]
+  Because $u \ne 0$, it can be orthogonal to at most $d - 1$ of the full-spark vectors $v_j$: otherwise $d$ of them would lie in the $(d-1)$-dimensional hyperplane $u^\perp$ and fail to span $\R^d$. Hence $q(\lambda_j) = 1$ at $M - (d-1) \ge N + 1$ distinct pass nodes $\lambda_j$. Since $\deg(q - 1) \le N$, it follows that $q(x) \equiv 1$. In particular, for any $x_0 \in I_-$ (such as $x_0 = 0$),
+  \[
+    \rho(Q) \;\ge\; \|Q(x_0)\|_{\op} \;\ge\; |u^\top Q(x_0) u| \;=\; 1.
+  \]
+  If the $D_k$ commute pairwise, simultaneous orthogonal diagonalization supplies an orthonormal common eigenbasis $u_1, \dots, u_d$. Applying the preceding argument to each $u_i$ forces $u_i^\top Q(x) u_i \equiv 1$ for all $i$, so $Q(x) \equiv I_d$.
+\end{proof}
+
+Notice that vanishing of the sampled off-block coupling $\beta_u(Q) = 0$ at $M > N$ distinct pass nodes is algebraically equivalent to invariance of $\R u$: for every $z \perp u$, the degree-at-most-$N$ polynomial $z^\top Q(x) u$ vanishes at $M > N$ points and is therefore identically zero, so $D_k u \in \R u$ for all $k$. Both the arbitrary-degree root-count obstruction and this invariant-line implication over $\Q$ are machine-checked in Lean 4.36.0 (\texttt{root\_count\_obstruction} and \texttt{invariant\_line\_obstruction}).
+
+The enlargement from commuting to reducible symmetric families is strict for $d \ge 3$. For example, the $3 \times 3$ symmetric matrices
+\[
+  D_0 = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix},
+  \qquad
+  D_1 = \begin{pmatrix} 0 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}
+\]
+share the invariant line $\R e_1$ while $[D_0, D_1] \ne 0$ (verified in Lean theorem \texttt{d3\_strict\_\allowbreak reducible\_\allowbreak and\_\allowbreak robust\_\allowbreak constants}). Lemma~\ref{lem:obstruction} still forces the scalar branch along $\R e_1$ to equal $1$, yielding $\rho \ge 1$ regardless of the noncommuting $2 \times 2$ block.
+
+\subsection{A three-channel diagonal base filter}
+\label{sec:base}
+
+Fix $N \ge 7$, set $M = N + 3$, and let $S = \lceil M/3 \rceil = \lfloor (N+5)/3 \rfloor$. Partition the $M$ nodes into three disjoint coordinate groups of sizes $s_g \in \{S-1, S\}$ ($g \in \{0,1,2\}$, $\sum_{g=0}^2 s_g = M$), and define the distinct rational pass nodes
+\begin{equation}
+  \label{eq:nodes}
+  \lambda_{g,r} := 1 + \frac{5(3r + g)}{6S}, \qquad 0 \le r < s_g.
+\end{equation}
+All $M$ nodes lie in $[1, 7/2]$ (since $3(S-1)+2 = 3S-1 < 3S$, so $\lambda_{g,r} < 1 + 5/2 = 7/2$), their global pairwise separation is at least $5/(6S)$, and consecutive nodes within a single group are separated by $h = 5/(2S)$.
+
+Let $T_m$ denote the degree-$m$ Chebyshev polynomial of the first kind, put $\phi(x) := 2x + 1$ (which maps $I_- = [-1,0]$ onto $[-1,1]$ and $[1,7/2]$ onto $[3,8]$), and let $L_{g,r}$ be the Lagrange cardinal polynomial of degree $s_g - 1$ for group $g$. Setting $m_g := N - s_g + 1$, define
+\begin{equation}
+  \label{eq:base-filter}
+  q_g(x) := \sum_{r=0}^{s_g - 1} L_{g,r}(x)\,\frac{T_{m_g}(\phi(x))}{T_{m_g}(\phi(\lambda_{g,r}))},
+  \qquad
+  P_0(x) := \diag\bigl(q_0(x), q_1(x), q_2(x)\bigr).
+\end{equation}
+Each $q_g$ has degree at most $(s_g - 1) + m_g = N$ and satisfies $q_g(\lambda_{g,r}) = 1$ for every $0 \le r < s_g$, so $P_0(\lambda_{g,r}) e_g = e_g$.
+
+\begin{lemma}[Diagonal base filter envelopes]
+  \label{lem:base}
+  Let $\eta_0 := \arcosh(3)$, $\eta_1 := \arcosh(8)$, $\Delta\eta := \eta_1 - \eta_0$, $K := 36e/5$, and set
+  \[
+    c := \frac{2\eta_0 - \log K}{3} > 0, \qquad C_0 := 2 \exp\!\left(\frac{2}{3}(\log K + \eta_0)\right).
+  \]
+  Then $0 < c < \frac{1}{3}\log 2$, and for every $N \ge 7$,
+  \begin{equation}
+    \label{eq:base-stop}
+    \sup_{x \in I_-} \|P_0(x)\|_{\op} \;\le\; C_0 e^{-cN}.
+  \end{equation}
+  Moreover, at every pass node $\lambda_j$,
+  \begin{equation}
+    \label{eq:base-pass}
+    \|P_0(\lambda_j)\|_{\op} \;\le\; B_N := 2 (4e)^{S-1} e^{(N - S + 2)\Delta\eta}.
+  \end{equation}
+\end{lemma}
+
+\begin{proof}
+  For $x \in I_-$ and any $\lambda_{g,r} \in [1, 7/2]$, $|x - \lambda_{g,r}| \le 9/2$. Because group $g$ is equispaced with step $h = 5/(2S)$, the denominator of $L_{g,r}$ has magnitude $h^{s_g - 1} r! (s_g - 1 - r)!$, giving
+  \[
+    \sum_{r=0}^{s_g - 1} |L_{g,r}(x)|
+    \;\le\; \left(\frac{9/2}{5/(2S)}\right)^{s_g - 1} \sum_{r=0}^{s_g - 1} \frac{1}{r!(s_g - 1 - r)!}
+    \;=\; \left(\frac{18S}{5}\right)^{s_g - 1} \frac{1}{(s_g - 1)!}.
+  \]
+  For $N \ge 7$ we have $S \ge 4$ and $s_g - 1 \ge S - 2 \ge 2$, whence $S / (s_g - 1) \le S/(S-2) \le 2$. Applying $n! \ge (n/e)^n$ yields
+  \begin{equation}
+    \label{eq:lagrange-stop}
+    \sum_{r=0}^{s_g - 1} |L_{g,r}(x)| \;\le\; \left(\frac{18e}{5}\cdot\frac{S}{s_g - 1}\right)^{s_g - 1} \;\le\; \left(\frac{36e}{5}\right)^{s_g - 1} = K^{s_g - 1}.
+  \end{equation}
+  On $I_-$, $|T_{m_g}(\phi(x))| \le 1$, whereas for $\lambda \ge 1$ we have $\phi(\lambda) \ge 3$ and $T_{m_g}(\phi(\lambda)) = \cosh\bigl(m_g \arcosh(\phi(\lambda))\bigr) \ge \tfrac{1}{2} e^{m_g \eta_0}$. Combining this bound with \eqref{eq:lagrange-stop} gives
+  \[
+    |q_g(x)| \;\le\; 2 K^{s_g - 1} e^{-(N - s_g + 1)\eta_0}.
+  \]
+  Since $s_g - 1 \le S - 1 \le (N + 2)/3$, we obtain $|q_g(x)| \le C_0 e^{-cN}$, proving \eqref{eq:base-stop}. Note that $e^{2\eta_0} = (3 + \sqrt{8})^2 = 17 + 12\sqrt{2} \in (33.97, 33.98)$, while $K = 36e/5 \in (19.57, 19.58)$ and $2K > 39.14 > e^{2\eta_0}$, so $1 < e^{3c} = e^{2\eta_0}/K < 2$, i.e., $0 < c < \frac{1}{3}\log 2$ (numerically $c \approx 0.1838$, $C_0 \approx 47.04$).
+
+  At any pass node $\lambda_j \in [1, 7/2]$, the numerator distances satisfy $|\lambda_j - \lambda_{g,r}| \le 5/2$, replacing $9/2$ by $5/2$ (and hence $18S/5$ by $2S$) in the Lagrange sum, which yields $\sum_r |L_{g,r}(\lambda_j)| \le (2e \cdot 2)^{s_g - 1} \le (4e)^{S-1}$. Furthermore, for $N \ge 7$, $s_g \ge S - 1 \ge 3$, so $m_g = N - s_g + 1 \le N - S + 2 \le N$, and on $[1, 7/2]$ we have $T_{m_g}(\phi(\lambda_j)) \le e^{m_g \eta_1}$ and $T_{m_g}(\phi(\lambda_{g,r})) \ge \frac{1}{2} e^{m_g \eta_0}$, giving
+  \[
+    \frac{|T_{m_g}(\phi(\lambda_j))|}{T_{m_g}(\phi(\lambda_{g,r}))} \;\le\; 2 e^{m_g \Delta\eta} \;\le\; 2 e^{(N - S + 2)\Delta\eta}.
+  \]
+  Taking the maximum over the three diagonal entries proves \eqref{eq:base-pass}.
+\end{proof}
+
+\subsection{Explicit full-spark rational perturbation and stable interpolation}
+\label{sec:perturbation}
+
+Index all $M = N + 3$ pass nodes by $j = 1, \dots, M$, let $g(j) \in \{0,1,2\}$ denote the group of node $j$, and set $t_j := j/(M+1) \in (0, 1)$. Define the Vandermonde perturbation vectors and normalized signatures
+\begin{equation}
+  \label{eq:perturbed-vecs}
+  w_j := (1, t_j, t_j^2)^\top, \qquad
+  \varepsilon_N := 2^{-9N}, \qquad
+  \tilde{v}_j := e_{g(j)} + \varepsilon_N w_j, \qquad
+  v_j := \frac{\tilde{v}_j}{\|\tilde{v}_j\|_2}.
+\end{equation}
+
+\begin{lemma}[Quantitative rational full spark]
+  \label{lem:fullspark}
+  For every $N \ge 7$, the vectors $v_1, \dots, v_M$ in \eqref{eq:perturbed-vecs} are full spark and satisfy \eqref{eq:gamma-lb}, namely $\gamma(v_1, \dots, v_M) \ge 2^{-27N} / (24(N+4)^6)$.
+\end{lemma}
+
+\begin{proof}
+  Fix any three distinct indices $j_1 < j_2 < j_3$ and expand the polynomial
+  \[
+    D(z) := \det\bigl(e_{g(j_1)} + z w_{j_1},\; e_{g(j_2)} + z w_{j_2},\; e_{g(j_3)} + z w_{j_3}\bigr) = \sum_{r=0}^3 d_r z^r.
+  \]
+  The cubic coefficient $d_3 = \det(w_{j_1}, w_{j_2}, w_{j_3}) = \prod_{1 \le a < b \le 3}(t_{j_b} - t_{j_a})$ is nonzero, so $D(z)$ is not identically zero. Each entry of $w_j$ is rational with denominator dividing $(M+1)^2$, so every $d_r$ is rational with denominator dividing $(M+1)^6$; hence every nonzero $d_r$ satisfies $|d_r| \ge (M+1)^{-6}$. Moreover, expanding the $3 \times 3$ determinant into $6$ signed products with $|(w_j)_i| \le 1$ gives $|d_r| \le 6 \cdot 3 = 18$ for $r \in \{1,2\}$ and $|d_3| \le 6$, so $|d_r| \le 18$ for all $r$.
+
+  Let $r_0 \in \{0,1,2,3\}$ be the smallest index with $d_{r_0} \ne 0$. For $N = 7$ ($M+1 = 11$), direct integer arithmetic gives $108 \cdot 11^6 = 191{,}328{,}588 < 2^{63} = \varepsilon_7^{-1}$, and passing from $N$ to $N+1$ multiplies $(M+1)^6 \varepsilon_N$ by $((N+5)/(N+4))^6 / 2^9 \le (12/11)^6 / 512 < 1$ (both inequalities verified in Lean theorem \texttt{theorem21\_envelope\_inequalities}). Hence $\varepsilon_N \le [108(M+1)^6]^{-1}$ for all $N \ge 7$, and therefore
+  \[
+    \sum_{r > r_0} |d_r|\, \varepsilon_N^{r - r_0}
+    \;\le\; 18(\varepsilon_N + \varepsilon_N^2 + \varepsilon_N^3)
+    \;\le\; 54 \varepsilon_N
+    \;\le\; \frac{1}{2(M+1)^6}.
+  \]
+  Consequently $|D(\varepsilon_N)| \ge \varepsilon_N^{r_0} / (2(M+1)^6) \ge \varepsilon_N^3 / (2(M+1)^6)$. Since $\|\tilde{v}_j\|_2 \le 1 + \sqrt{3}\varepsilon_N < 2$, normalizing each column loses at most a factor $2^3 = 8$ in the determinant, so $|\det([v_{j_1}, v_{j_2}, v_{j_3}])| \ge \varepsilon_N^3 / (16(M+1)^6)$. Finally, for any $3 \times 3$ matrix $V$ with three unit columns, $\sigma_1^2 + \sigma_2^2 + \sigma_3^2 = \|V\|_{\F}^2 = 3$, so by the AM--GM inequality $\sigma_1 \sigma_2 \le (\sigma_1^2 + \sigma_2^2)/2 \le 3/2$. Thus
+  \[
+    \sigma_{\min}(V) = \frac{|\det(V)|}{\sigma_1 \sigma_2} \;\ge\; \frac{2}{3} \cdot \frac{\varepsilon_N^3}{16(M+1)^6} = \frac{2^{-27N}}{24(N+4)^6}. \qedhere
+  \]
+\end{proof}
+
+\begin{lemma}[Stable symmetric interpolation]
+  \label{lem:interp}
+  For every $N \ge 7$, there exists a degree-$N$ real-symmetric polynomial $P_N$ satisfying $P_N(\lambda_j) \tilde{v}_j = \tilde{v}_j$ for all $1 \le j \le M$ and
+  \[
+    \sup_{x \in I_-} \|P_N(x) - P_0(x)\|_{\op} \;\le\; e^{-cN},
+  \]
+  where $c > 0$ is the exponent of Lemma~\ref{lem:base}.
+\end{lemma}
+
+\begin{proof}
+  Let $\mathcal{S}_N$ be the finite-dimensional space of degree-at-most-$N$ real-symmetric $3 \times 3$ matrix polynomials, equipped with the norm
+  \[
+    \|P\|_X := \max\!\left\{\sup_{x \in I_-} \|P(x)\|_{\op},\; \max_{1 \le j \le M} \|P(\lambda_j)\|_{\op}\right\},
+  \]
+  and equip $Y := (\R^3)^M$ with $\|y\|_Y := \max_{1 \le j \le M} \|y_j\|_2$. Define the linear evaluation operator $L_\varepsilon : \mathcal{S}_N \to Y$ by
+  \[
+    L_\varepsilon(P) := \bigl(P(\lambda_j)(e_{g(j)} + \varepsilon w_j)\bigr)_{j=1}^M = L_0(P) + \varepsilon K_N(P).
+  \]
+  At $\varepsilon = 0$, $L_0$ admits an explicit linear right inverse $R_N : Y \to \mathcal{S}_N$. Given $y = (y_j)_{j=1}^M \in Y$, define each diagonal entry $(R_N y)_{gg}$ ($g \in \{0,1,2\}$) as the unique scalar polynomial of degree at most $s_g - 1 \le N$ interpolating $(y_j)_g$ on the $s_g$ nodes of group $g$, and define each off-diagonal entry $(R_N y)_{rg} = (R_N y)_{gr}$ ($r \ne g$) as the unique scalar polynomial of degree at most $s_r + s_g - 1$ interpolating $(y_j)_r$ on group $g$ and $(y_j)_g$ on group $r$. Because the three groups are disjoint and $s_r + s_g \le 2S \le N + 1$ for $N \ge 7$ (as $2\lceil(N+3)/3\rceil \le N+1 \iff 2(N+5)/3 \le N+1$ fails only for $N<7$, checked directly for all $N \ge 7$), $R_N y \in \mathcal{S}_N$ is well-defined and satisfies $L_0 R_N y = y$.
+
+  To bound $\|R_N\|_{Y \to X}$, suppose $\|y\|_Y \le 1$, so every prescribed scalar value has magnitude at most $1$. On $I_- \cup \{\lambda_1, \dots, \lambda_M\}$, all numerator distances $|x - \lambda_i|$ are at most $9/2$.
+  \begin{itemize}[nosep]
+    \item For an off-diagonal entry ($r \ne g$), the union of groups $r$ and $g$ has $t = s_r + s_g$ nodes with $2S - 2 \le t \le 2S$, so $n := t - 1$ satisfies $2S - 3 \le n \le 2S - 1$. For $N \ge 7$ we have $S \ge 4$, hence $S/n \le S/(2S-3) \le 4/5$ (proved for all $N \ge 7$ in Lean theorem \texttt{node\_separation\_ratios\_all\_N}). Ordering these $t$ nodes increasingly, adjacent nodes are separated by at least $\delta_0 = 5/(6S)$, so the $i$-th Lagrange cardinal denominator is at least $\delta_0^n i!(n-i)!$. Retaining the factorial via $n! \ge (n/e)^n$ gives the cardinal sum bound
+    \[
+      \sum_{i=0}^{n} |\ell_i(x)|
+      \;\le\; \left(\frac{9/2}{5/(6S)}\right)^n \sum_{i=0}^{n} \frac{1}{i!(n-i)!}
+      \;=\; \left(\frac{27S}{5}\right)^n \frac{2^n}{n!}
+      \;\le\; \left(\frac{54e}{5}\cdot\frac{S}{n}\right)^n
+      \;\le\; \left(\frac{216e}{25}\right)^{2S-1}.
+    \]
+    \item For a diagonal entry ($g$), the nodes lie in a single group with spacing $5/(2S)$, so by \eqref{eq:lagrange-stop} the cardinal sum is at most $(36e/5)^{S-1} < (216e/25)^{2S-1}$.
+  \end{itemize}
+  Since every $3 \times 3$ matrix satisfies $\|A\|_{\op} \le 3 \max_{r,s} |A_{rs}|$, we obtain
+  \begin{equation}
+    \label{eq:RN-bound}
+    \|R_N\|_{Y \to X} \;\le\; 3 \left(\frac{216e}{25}\right)^{2S - 1} =: R_N.
+  \end{equation}
+  Retaining $n!$ in the denominator keeps $R_N$ single-exponential in $N$ rather than superexponential $e^{\Theta(N\log N)}$. Using $216e/25 < 24 < 2^{14/3}$ ($24^3 = 13824 < 16384 = 2^{14}$), $3 < 2^{15/9}$, and $2S - 1 \le (2N + 7)/3$, together with $4e < 11$, $e^{\Delta\eta} = (8+\sqrt{63})/(3+\sqrt{8}) < 11/4$, $(11(11/4)^2)^2 = (1331/16)^2 < 2^{13}$, $S - 1 \le (N+2)/3$, and $N - S + 2 \le (2N+3)/3$, we obtain the explicit power-of-two envelopes (all component inequalities verified in Lean theorem \texttt{theorem21\_envelope\_inequalities})
+  \begin{equation}
+    \label{eq:envelopes}
+    R_N \;\le\; 2^{(28N + 113)/9}, \qquad B_N \;\le\; 2^{(13N + 30)/6}.
+  \end{equation}
+
+  Since $\|w_j\|_2 \le \sqrt{3}$ for every $j$, $\|K_N\|_{X \to Y} \le \sqrt{3}$. Putting $E_N := \varepsilon_N K_N R_N$ gives $L_{\varepsilon_N} R_N = I_Y + E_N$ with
+  \[
+    \|E_N\| \;\le\; \sqrt{3}\,\varepsilon_N R_N \;<\; 2 \cdot 2^{-9N} \cdot 2^{(28N + 113)/9} \;=\; 2^{(122 - 53N)/9} \;\le\; 2^{-249/9} \;<\; \frac{1}{2}
+  \]
+  for all $N \ge 7$. Hence $(I_Y + E_N)^{-1}$ exists as a convergent Neumann series with $\|(I_Y + E_N)^{-1}\| \le 2$.
+
+  Because $L_0(P_0) = (e_{g(j)})_{j=1}^M$, the interpolation residual of $P_0$ at the perturbed signatures is $r_N := (\tilde{v}_j)_{j=1}^M - L_{\varepsilon_N}(P_0) = \varepsilon_N \bigl((I_3 - P_0(\lambda_j)) w_j\bigr)_{j=1}^M$, which satisfies $\|r_N\|_Y \le \sqrt{3}\,\varepsilon_N (1 + B_N)$ by Lemma~\ref{lem:base}. Define
+  \[
+    \Delta P_N := R_N (I_Y + E_N)^{-1} r_N, \qquad P_N := P_0 + \Delta P_N \in \mathcal{S}_N.
+  \]
+  Then $L_{\varepsilon_N}(P_N) = L_{\varepsilon_N}(P_0) + (I_Y + E_N)(I_Y + E_N)^{-1} r_N = (\tilde{v}_j)_{j=1}^M$ algebraically, and using $2\sqrt{3} < 4$, $1 + B_N \le 2 B_N$, and $c < \frac{1}{3}\log 2$ from Lemma~\ref{lem:base},
+  \begin{align*}
+    \frac{\|\Delta P_N\|_X}{e^{-cN}}
+    &\;\le\; \frac{2\sqrt{3}\, R_N \varepsilon_N (1 + B_N)}{2^{-N/3}} \\
+    &\;\le\; 8 \cdot 2^{(28N + 113)/9 + (13N + 30)/6 - 9N + N/3}
+    \;=\; 2^{(370 - 61N)/18}
+    \;\le\; 2^{-57/18} \;<\; 1
+  \end{align*}
+  for all $N \ge 7$. Appendix~\ref{app:audit} collects this four-object norm chain in one audit table.
+\end{proof}
+
+\begin{lemma}[Quantitative near-reducibility obstruction]
+  \label{lem:robust}
+  Let $N \ge 7$, and let $\lambda_1, \dots, \lambda_M$ and $v_1, \dots, v_M$ be the nodes and unit signatures of \eqref{eq:nodes} and \eqref{eq:perturbed-vecs}. For any degree-$N$ real-symmetric polynomial $Q$ satisfying $\max_j \|(Q(\lambda_j) - I_3) v_j\|_2 \le \delta$ and every unit vector $u \in \R^3$, the lower bound \eqref{eq:robust-lb} holds with $L_N = (24e/5)^N$ and $\gamma_N = 2^{-27N}/(24(N+4)^6)$.
+\end{lemma}
+
+\begin{proof}
+  Fix a unit vector $u \in \R^3$, set $q(x) := u^\top Q(x) u$, and put $r_j := (I_3 - uu^\top) Q(\lambda_j) u$. Symmetry of $Q(\lambda_j)$ and the orthogonal decomposition $v_j = (u^\top v_j) u + (I_3 - uu^\top) v_j$ yield
+  \[
+    u^\top (Q(\lambda_j) - I_3) v_j \;=\; (q(\lambda_j) - 1)(u^\top v_j) + r_j^\top (I_3 - uu^\top) v_j.
+  \]
+  By hypothesis $|u^\top(Q(\lambda_j) - I_3) v_j| \le \delta$ and $|r_j^\top(I_3 - uu^\top) v_j| \le \|r_j\|_2 \le \beta_u(Q)$, so
+  \[
+    |q(\lambda_j) - 1|\, |u^\top v_j| \;\le\; \delta + \beta_u(Q).
+  \]
+  If three distinct signatures $v_{j_1}, v_{j_2}, v_{j_3}$ all obeyed $|u^\top v_{j_k}| < \gamma_N / \sqrt{3}$, then $\|[v_{j_1}, v_{j_2}, v_{j_3}]^\top u\|_2 < \gamma_N$, contradicting Lemma~\ref{lem:fullspark} (which uses $N \ge 7$). Hence at most two indices have $|u^\top v_j| < \gamma_N / \sqrt{3}$, leaving at least $M - 2 = N + 1$ distinct pass nodes at which
+  \[
+    |q(\lambda_j) - 1| \;\le\; \frac{\sqrt{3}}{\gamma_N}\bigl(\delta + \beta_u(Q)\bigr).
+  \]
+  Select any $N + 1$ such nodes and order them increasingly. Their pairwise separation is at least $5/(6S)$, and each node lies in $[1, 7/2]$, so $|\lambda_j| \le 7/2$. Because $S/N \le 4/7$ for all $N \ge 7$ (proved in Lean theorem \texttt{node\_separation\_ratios\_all\_N}), the sum of the absolute degree-$N$ Lagrange cardinal values at $x = 0$ obeys
+  \[
+    \sum_{i=0}^{N} |\ell_i(0)|
+    \;\le\; \left(\frac{7/2}{5/(6S)}\right)^N \sum_{i=0}^N \frac{1}{i!(N-i)!}
+    \;=\; \left(\frac{21S}{5}\right)^N \frac{2^N}{N!}
+    \;\le\; \left(\frac{42e}{5}\cdot\frac{S}{N}\right)^N
+    \;\le\; \left(\frac{24e}{5}\right)^N = L_N.
+  \]
+  Interpolating $q(x) - 1$ at $x = 0$ therefore yields $|q(0) - 1| \le (\sqrt{3}\, L_N / \gamma_N)(\delta + \beta_u(Q))$. Since $0 \in I_-$, $\rho(Q) \ge \|Q(0)\|_{\op} \ge |q(0)| \ge 1 - |q(0) - 1|$, proving \eqref{eq:robust-lb}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+  Because $P(\lambda_j) \tilde{v}_j = \tilde{v}_j$ is equivalent to $P(\lambda_j) v_j = v_j$, combining Lemmas~\ref{lem:base}, \ref{lem:fullspark}, and \ref{lem:interp} proves (1) with $C := C_0 + 1$ and $c = (2\arcosh(3) - \log(36e/5))/3 > 0$. For (2), any common nontrivial invariant subspace of real-symmetric $3 \times 3$ matrices produces a common invariant line (the subspace itself if $1$-dimensional, or its orthogonal complement if $2$-dimensional), so Lemma~\ref{lem:obstruction} gives $\rho(Q_N) \ge 1$ and forces $Q_N \equiv I_3$ in the pairwise-commuting subcase. Claim (3) is Lemma~\ref{lem:robust}. Finally, choose $N_0 \ge 7$ so that $C e^{-c N_0} < 3/4$; then for all $N \ge N_0$ the coefficient family of $P_N$ cannot share any nontrivial invariant subspace (hence is irreducible over $\R$) and beats every comparator within the stated combined-error radius.
+\end{proof}
+
+\subsection{Why the exponential calibration scale is unavoidable}
+\label{sec:barrier}
+
+The sufficient combined-error radius in Theorem~\ref{thm:main}(3) decays exponentially in $N$, whereas any constant-error separation is impossible even for scalar filters.
+
+\begin{proposition}[Universal scalar noise barrier]
+  \label{prop:scalar-barrier}
+  For every $N \ge 1$, arbitrary pass nodes $\lambda_1, \dots, \lambda_M \in [1, 7/2]$, and arbitrary unit signatures $v_1, \dots, v_M \in \R^d$, the scalar degree-$N$ binomial-tail polynomial
+  \[
+    s_N(x) := \sum_{k = k_N}^{N} \binom{N}{k} r(x)^k (1 - r(x))^{N-k},
+    \qquad
+    r(x) := \frac{2(x+1)}{9},
+    \qquad
+    k_N := \lceil N/3 \rceil,
+  \]
+  satisfies
+  \begin{equation}
+    \label{eq:scalar-barrier}
+    \sup_{x \in [-1,0]} |s_N(x)| \le \min\!\bigl(e^{-2N/81},\, e^{-N/31}\bigr),
+    \qquad
+    \max_{1 \le j \le M} |s_N(\lambda_j) - 1| \le \min\!\bigl(e^{-2N/81},\, e^{-N/39}\bigr).
+  \end{equation}
+  Consequently, the scalar (hence pairwise-commuting) symmetric matrix polynomial $s_N(x) I_d$ has both stopband leakage and maximum tangential calibration residual strictly below $e^{-N/39}$ (and at most $e^{-2N/81}$).
+\end{proposition}
+
+\begin{proof}
+  On $I_- = [-1,0]$, $r(x) \in [0, 2/9]$; on $[1, 7/2]$, $r(x) \in [4/9, 1]$. For a $\mathrm{Binomial}(N, r)$ random variable $X$, $s_N(x) = \Pr[X \ge k_N] = \Pr[X/N \ge k_N/N]$ and $1 - s_N(x) = \Pr[X < k_N]$. Since $k_N / N \ge 1/3$, Hoeffding's inequality \cite{hoeffding1963probability} immediately gives $\Pr[X/N \ge 1/3] \le e^{-2N(1/3 - 2/9)^2} = e^{-2N/81}$ for $r \le 2/9$ and $\Pr[X/N < 1/3] \le e^{-2N(4/9 - 1/3)^2} = e^{-2N/81}$ for $r \ge 4/9$.
+
+  For the sharper self-contained Chernoff--KL bounds, apply Markov's inequality to $e^{tX}$ with $t > 0$ for $r \le 2/9$ and $t < 0$ for $r \ge 4/9$. Optimizing $t$ at threshold $p = 1/3$ yields, for $r \le 2/9$,
+  \[
+    s_N(x) \;\le\; \inf_{t > 0} e^{-t N/3} (1 - r + r e^t)^N \;\le\; \left[\left(\frac{2/9}{1/3}\right)^{1/3}\left(\frac{7/9}{2/3}\right)^{2/3}\right]^N = \left(\frac{49}{54}\right)^{N/3} < e^{-N/31},
+  \]
+  and for $r \ge 4/9$,
+  \[
+    1 - s_N(x) \;\le\; \inf_{t < 0} e^{-t N/3} (1 - r + r e^t)^N \;\le\; \left[\left(\frac{4/9}{1/3}\right)^{1/3}\left(\frac{5/9}{2/3}\right)^{2/3}\right]^N = \left(\frac{25}{27}\right)^{N/3} < e^{-N/39},
+  \]
+  where the rational inequalities $(54/49)^{31} > e^3$ and $(27/25)^{39} > e^3$ (using $e < 2.7182819$) are verified in exact rational arithmetic in \texttt{src/verify\_zero\_float.py} (numerically $D_{\mathrm{KL}}(1/3 \| 2/9) \approx 0.03239 > 1/31$ and $D_{\mathrm{KL}}(1/3 \| 4/9) \approx 0.02565 > 1/39 > 2/81 \approx 0.02469$).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_calibration_exponents.pdf}
+  \caption{Two-sided exponential calibration scale $-\log \delta = \Theta(N)$. (a) Comparison on $\log_{10}$ scale across $N \in [7, 40]$ of the irreducible base stopband decay $(C_0+1)e^{-cN}$, the universal scalar binomial-tail barrier (Hoeffding $e^{-2N/81}$ and Chernoff $< e^{-N/39}$), and the v2 tightened admissible error radius $\delta + \beta_u$ ($\varepsilon_N = 2^{-9N}$) versus v1 ($\varepsilon_N = 2^{-13N}$). (b) Profiles of the scalar binomial-tail barrier $s_N(x)$ for $N \in \{15, 30, 60, 120\}$.}
+  \label{fig:calibration}
+\end{figure}
+
+Figure~\ref{fig:calibration} visualizes both sides of this calibration law. Exact feasibility yields an exponential class separation; exponentially accurate feasibility ($\delta + \beta_u \le \gamma_N / (4\sqrt{3}\, L_N) \sim 2^{-30.7 N}$) retains it for the constructed signatures; and exponentially accurate scalar filtering ($\delta \le e^{-N/39}$) universally erases it for every signature family. Although a substantial constant-factor gap remains between the constructive exponent ($\approx 21.3 N$ in natural log, improved from $\approx 29.6 N$ in v1) and the universal scalar exponent ($N/39 \approx 0.0256 N$), both sides share the exact $-\log\delta = \Theta(N)$ scale class and any $N$-independent calibration floor is ruled out.
+
+\section{Block-Krylov spectral filtering meaning}
+\label{sec:krylov-theory}
+
+Let $H = \sum_j \lambda_j q_j q_j^\top \in \R^{n \times n}$ be real symmetric with orthonormal eigenbasis $\{q_j\}$, and let $B \in \R^{n \times d}$ be a starting block. For $P(x) = \sum_{k=0}^N C_k x^k$, define the right-coefficient block matrix-polynomial filter
+\begin{equation}
+  \label{eq:block-filter}
+  F_P(H, B) := \sum_{k=0}^{N} H^k B C_k.
+\end{equation}
+Its $j$-th spectral row satisfies $q_j^\top F_P(H, B) = (q_j^\top B) P(\lambda_j)$.
+
+\begin{proposition}[Pass preservation and stop contraction]
+  \label{prop:block-krylov}
+  Let $\mathcal{T}$ and $\mathcal{S}$ index target and stopband eigenpairs of $H$. Assume that the target spectral rows $b_j^\top := q_j^\top B$ obey $b_j^\top P(\lambda_j) = b_j^\top$ ($j \in \mathcal{T}$) and $\lambda_j \in I_-$ ($j \in \mathcal{S}$). Then $q_j^\top F_P(H, B) = b_j^\top$ for all $j \in \mathcal{T}$, and
+  \[
+    \|Q_{\mathcal{S}}^\top F_P(H, B)\|_{\F} \;\le\; \rho(P)\,\|Q_{\mathcal{S}}^\top B\|_{\F},
+  \]
+  where $Q_{\mathcal{S}}$ has columns $\{q_j : j \in \mathcal{S}\}$. If the coefficients $C_k$ are pairwise-commuting symmetric matrices, a single fixed orthogonal channel rotation reduces \eqref{eq:block-filter} to $d$ independent scalar polynomial filters.
+\end{proposition}
+
+\begin{proof}
+  Pass preservation is immediate from $q_j^\top F_P(H, B) = b_j^\top P(\lambda_j) = b_j^\top$. For the stopband component,
+  \[
+    \|Q_{\mathcal{S}}^\top F_P(H, B)\|_{\F}^2
+    \;=\; \sum_{j \in \mathcal{S}} \|b_j^\top P(\lambda_j)\|_2^2
+    \;\le\; \rho(P)^2 \sum_{j \in \mathcal{S}} \|b_j\|_2^2
+    \;=\; \rho(P)^2 \|Q_{\mathcal{S}}^\top B\|_{\F}^2.
+  \]
+  If $C_k = U \Lambda_k U^\top$ simultaneously for an orthogonal $U$, then $F_P(H, B) U = \sum_{k=0}^N H^k (BU) \Lambda_k$, applying scalar polynomials with diagonal entries of $\Lambda_k$ independently to the columns of $BU$.
+\end{proof}
+
+Because every coefficient in Theorem~\ref{thm:main} is symmetric, the column constraints $P(\lambda_j) v_j = v_j$ transpose directly to the row constraints $v_j^\top P(\lambda_j) = v_j^\top$. This gives an approximation-theoretic separation for block spectral filtering; end-to-end runtime competitiveness depends additionally on filter synthesis cost, recurrence conditioning, orthogonalization, and hardware arithmetic.
+
+\section{Reciprocal linear-phase MIMO FIR meaning}
+\label{sec:fir}
+
+Substitute $x(y) := (9y + 5)/4$ and define the real-symmetric matrix cosine polynomial $G_N(\omega) := P_N(x(\cos\omega))$. Expanding in the cosine basis gives unique real-symmetric matrices $A_0, \dots, A_N$ such that
+\[
+  G_N(\omega) = A_N + 2 \sum_{r=1}^{N} A_{N-r} \cos(r\omega), \qquad A_r = A_r^\top.
+\]
+Setting $A_{2N-r} := A_r$ yields the causal $(2N+1)$-tap reciprocal palindromic linear-phase MIMO FIR response with common group delay $N$:
+\begin{equation}
+  \label{eq:fir}
+  H_N(e^{i\omega}) := \sum_{r=0}^{2N} A_r e^{-ir\omega} = e^{-iN\omega} G_N(\omega), \qquad A_r = A_r^\top = A_{2N-r}.
+\end{equation}
+
+\begin{corollary}[Fixed-latency MIMO FIR separation]
+  \label{cor:fir}
+  For every $N \ge N_0$ there exist $M = N + 3$ distinct frequencies $\omega_j \in [0, \arccos(-1/9)]$ and full-spark unit directions $v_j \in \R^3$ satisfying \eqref{eq:gamma-lb} for which a causal $(2N+1)$-tap response of the form \eqref{eq:fir} obeys
+  \[
+    H_N(e^{i\omega_j}) v_j = e^{-iN\omega_j} v_j,
+    \qquad
+    \sup_{\omega \in [\arccos(-5/9),\, \pi]} \|H_N(e^{i\omega})\|_{\op} \;\le\; C e^{-cN}.
+  \]
+  Every real-symmetric palindromic $(2N+1)$-tap response whose taps share a common nontrivial invariant channel subspace and satisfy the same calibrations has high-frequency stopband norm at least $1$; if its taps commute pairwise, it is the pure delay $e^{-iN\omega} I_3$. More generally, writing $G(\omega) := e^{iN\omega} H(e^{i\omega})$ and $\beta_u^{\mathrm{FIR}}(H) := \max_j \|(I_3 - uu^\top) G(\omega_j) u\|_2$, any symmetric palindromic $(2N+1)$-tap comparator obeying $\max_j \|(G(\omega_j) - I_3) v_j\|_2 \le \delta$ satisfies \eqref{eq:robust-lb} with $\beta_u(Q_N)$ replaced by $\beta_u^{\mathrm{FIR}}(H)$. Conversely, for arbitrary pass directions and frequencies in $[0, \arccos(-1/9)]$, there exists a scalar palindromic $(2N+1)$-tap response with both phase-corrected pass error and high-frequency stopband norm strictly below $e^{-N/39}$ (and at most $e^{-2N/81}$).
+\end{corollary}
+
+\begin{proof}
+  Take the nodes and signatures of Theorem~\ref{thm:main} and set $\cos\omega_j := (4\lambda_j - 5)/9$. Then $[1, 7/2]$ maps into $[-1/9, 1]$ (so $\omega_j \in [0, \arccos(-1/9)]$) while $I_- = [-1, 0]$ maps onto $[-1, -5/9]$ (so $\omega \in [\arccos(-5/9), \pi]$). Because the affine substitution $x \mapsto (9y+5)/4$, the change of basis between $\{1, y, \dots, y^N\}$ and $\{1, \cos\omega, \dots, \cos(N\omega)\}$, and the palindromic tap relabelling are invertible scalar linear transformations on coefficient spaces, they preserve symmetry, pairwise commutativity, and common invariant subspaces identically, while leaving $\|H(e^{i\omega})\|_{\op} = \|G(\omega)\|_{\op}$ unchanged. Theorem~\ref{thm:main}, Lemma~\ref{lem:robust}, and Proposition~\ref{prop:scalar-barrier} therefore transfer verbatim.
+\end{proof}
+
+\section{Exact finite rational witnesses}
+\label{sec:witnesses}
+
+Every identity, full-spark determinant, commutator, Bernstein--Sylvester positivity proof, five-tap MIMO FIR conversion, and rational robustness threshold in Sections~\ref{sec:d2-witness}--\ref{sec:affine} is proved both by hand below and formally machine-checked in Lean 4.36.0 (\texttt{lean/MimoFirCalibration.lean}) and zero-float SymPy (\texttt{src/verify\_zero\_float.py}).
+
+\subsection{A full-spark \texorpdfstring{$d=2$}{d=2} quadratic certificate}
+\label{sec:d2-witness}
+
+Take $d = 2$, $N = 2$, $M = 4$, pass nodes $(\lambda_1, \lambda_2, \lambda_3, \lambda_4) = (1/2, 1, 3/2, 7/2)$, and unnormalized full-spark targets
+\[
+  (v_1, v_2, v_3, v_4) = \left(\begin{pmatrix} 1 \\ 2 \end{pmatrix},\; \begin{pmatrix} 0 \\ 1 \end{pmatrix},\; \begin{pmatrix} -1 \\ 2 \end{pmatrix},\; \begin{pmatrix} -1 \\ 1 \end{pmatrix}\right),
+\]
+whose six pairwise determinants are $1, 4, 3, 1, 1, 1 \ne 0$. Define $P^{(2)}(x) = C_0 + x C_1 + x^2 C_2$ with
+\[
+  C_0 = \begin{pmatrix} 61/96 & 7/48 \\ 7/48 & 61/96 \end{pmatrix}, \qquad
+  C_1 = \begin{pmatrix} 7/24 & 7/48 \\ 7/48 & 77/96 \end{pmatrix}, \qquad
+  C_2 = \begin{pmatrix} -7/24 & -7/24 \\ -7/24 & -7/16 \end{pmatrix}.
+\]
+Direct substitution verifies $P^{(2)}(\lambda_j) v_j = v_j$ for $1 \le j \le 4$, and $[C_0, C_1] = \bigl(\begin{smallmatrix} 0 & 343/4608 \\ -343/4608 & 0 \end{smallmatrix}\bigr) \ne 0$.
+
+\begin{proposition}[Exact $d=2$ quadratic gap and robustness]
+  \label{prop:d2-gap}
+  The polynomial $P^{(2)}$ satisfies $\sup_{x \in [-1,0]} \|P^{(2)}(x)\|_{\op} \le 25/32 < 1$ (attained at $x=0$). Every reducible (equivalently, pairwise-commuting) real-symmetric quadratic polynomial meeting the same four constraints is identically $I_2$ with leakage $1$. Moreover, writing $\hat{v}_j := v_j / \|v_j\|_2$, any real-symmetric quadratic $Q$ satisfying $\max_j \|(Q(\lambda_j) - I_2)\hat{v}_j\|_2 \le \delta$ obeys, for every unit $u \in \R^2$,
+  \[
+    \sup_{x \in [-1,0]} \|Q(x)\|_{\op} \;\ge\; 1 - 60\bigl(\delta + \beta_u(Q)\bigr).
+  \]
+  In particular, every reducible comparator ($\beta_u = 0$) with $\delta < 7/1920$ has leakage strictly greater than $25/32$.
+\end{proposition}
+
+\begin{proof}
+  Setting $x = t - 1$ ($t \in [0,1]$), the $(1,1)$ entry and determinant of $\frac{25}{32} I_2 - P^{(2)}(t-1)$ have exact degree-$2$ and degree-$4$ Bernstein coefficients
+  \[
+    \left(\frac{35}{48},\; \frac{7}{24},\; \frac{7}{48}\right),
+    \qquad
+    \left(\frac{1421}{1536},\; \frac{2597}{6144},\; \frac{4655}{27648},\; \frac{931}{18432},\; 0\right),
+  \]
+  while those of $\frac{25}{32} I_2 + P^{(2)}(t-1)$ have Bernstein coefficients
+  \[
+    \left(\frac{5}{6},\; \frac{61}{48},\; \frac{17}{12}\right),
+    \qquad
+    \left(\frac{1}{16},\; \frac{1711}{3072},\; \frac{3835}{3456},\; \frac{3707}{2304},\; \frac{1525}{768}\right).
+  \]
+  All leading-minor coefficients are strictly positive and all determinant coefficients are nonnegative on $[0,1]$, so Sylvester's criterion yields $\frac{25}{32} I_2 \pm P^{(2)}(x) \succeq 0$ for all $x \in [-1, 0]$, with sharp attainment at $t=1$ ($x=0$).
+
+  Lemma~\ref{lem:obstruction} with $d=2, N=2, M=4$ forces any exact reducible symmetric quadratic to equal $I_2$. For robustness, every pair of distinct normalized targets obeys $|\hat{v}_i^\top \hat{v}_j|^2 \le 9/10$, so $\sigma_{\min}^2([\hat{v}_i, \hat{v}_j]) = 1 - |\hat{v}_i^\top \hat{v}_j| \ge (1 - |\hat{v}_i^\top \hat{v}_j|^2)/2 \ge 1/20 > 1/25$. Thus for any unit $u \in \R^2$, at most one target has $|u^\top \hat{v}_j| < 1/(5\sqrt{2})$, leaving three nodes where $|q(\lambda_j) - 1| \le 5\sqrt{2}(\delta + \beta_u(Q))$ with $q(x) = u^\top Q(x) u$. Across all four $3$-node subsets of $\{1/2, 1, 3/2, 7/2\}$, the maximum sum of absolute Lagrange cardinal weights at $x=0$ is $8$. Hence $|q(0) - 1| \le 40\sqrt{2}(\delta + \beta_u(Q)) < 60(\delta + \beta_u(Q))$ (as $3200 < 3600$), and $(1 - 25/32)/60 = 7/1920$.
+\end{proof}
+
+\subsection{Exact five-tap \texorpdfstring{$d=2$}{d=2} MIMO FIR certificate}
+\label{sec:d2-fir}
+
+Substituting $x = (9\cos\omega + 5)/4$ into $P^{(2)}(x)$ produces the exact five-tap real-symmetric palindromic taps ($B_4 = B_0$, $B_3 = B_1$)
+{\small
+\[
+  B_0 = \begin{pmatrix} -\tfrac{189}{512} & -\tfrac{189}{512} \\[2pt] -\tfrac{189}{512} & -\tfrac{567}{1024} \end{pmatrix}, \quad
+  B_1 = \begin{pmatrix} -\tfrac{63}{128} & -\tfrac{21}{32} \\[2pt] -\tfrac{21}{32} & -\tfrac{21}{64} \end{pmatrix}, \quad
+  B_2 = \begin{pmatrix} -\tfrac{149}{768} & -\tfrac{665}{768} \\[2pt] -\tfrac{665}{768} & -\tfrac{235}{1536} \end{pmatrix},
+\]}%
+satisfying the exact identity
+\[
+  \sum_{r=0}^4 B_r e^{-ir\omega} \;=\; e^{-2i\omega}\bigl(B_2 + 2 B_1 \cos\omega + 2 B_0 \cos(2\omega)\bigr) \;=\; e^{-2i\omega} P^{(2)}\!\left(\frac{9\cos\omega + 5}{4}\right)
+\]
+with $[B_0, B_1] \ne 0$. It preserves the four directions up to delay phase $e^{-2i\omega_j}$ at cosine values $\cos\omega_j \in \{-1/3, -1/9, 1/9, 1\}$, attains high-frequency norm $\le 25/32$ on $[\arccos(-5/9), \pi]$, and satisfies the transferred robustness bound $\sup_{\omega \in [\arccos(-5/9), \pi]} \|H(e^{i\omega})\|_{\op} \ge 1 - 60(\delta + \beta_u^{\mathrm{FIR}}(H))$ for every symmetric palindromic five-tap comparator $H$ and every unit $u \in \R^2$.
+
+\subsection{A new small-denominator \texorpdfstring{$d=3$}{d=3} certificate and five-tap MIMO FIR witness}
+\label{sec:d3-witness}
+
+At $d = 2$ the commuting and reducible classes coincide; at $d = 3$ they separate strictly. We construct a self-contained $d = 3$, $N = 2$, $M = 5$ rational certificate whose denominators all divide $96$. Take pass nodes $(\lambda_1, \lambda_2, \lambda_3, \lambda_4, \lambda_5) = (1/2, 1, 3/2, 2, 7/2)$ and full-spark targets
+\[
+  (v_1, v_2, v_3, v_4, v_5) = \bigl(e_1,\; e_2,\; e_3,\; (1,1,1)^\top,\; (1,-1,2)^\top\bigr),
+\]
+whose $\binom{5}{3} = 10$ triple determinants are $(1, 1, 2, -1, 1, 3, 1, 1, -1, -2)$, all nonzero. Define $P^{(3)}(x) = C_0 + x C_1 + x^2 C_2$ with
+\begin{equation*}
+  C_0 = \begin{pmatrix} \tfrac{71}{96} & 0 & \tfrac{3}{32} \\[2pt] 0 & \tfrac{11}{24} & -\tfrac{1}{8} \\[2pt] \tfrac{3}{32} & -\tfrac{1}{8} & \tfrac{25}{32} \end{pmatrix}, \quad
+  C_1 = \begin{pmatrix} \tfrac{2}{3} & 0 & -\tfrac{1}{4} \\[2pt] 0 & \tfrac{19}{24} & \tfrac{5}{24} \\[2pt] -\tfrac{1}{4} & \tfrac{5}{24} & \tfrac{1}{3} \end{pmatrix}, \quad
+  C_2 = \begin{pmatrix} -\tfrac{7}{24} & 0 & \tfrac{1}{8} \\[2pt] 0 & -\tfrac{1}{4} & -\tfrac{1}{12} \\[2pt] \tfrac{1}{8} & -\tfrac{1}{12} & -\tfrac{1}{8} \end{pmatrix}.
+\end{equation*}
+Direct arithmetic checks $P^{(3)}(\lambda_j) v_j = v_j$ for all $1 \le j \le 5$, and all three independent entries of $[C_0, C_1]$ are nonzero:
+\[
+  [C_0, C_1] = \begin{pmatrix} 0 & -3/256 & -1/48 \\ 3/256 & 0 & -23/2304 \\ 1/48 & 23/2304 & 0 \end{pmatrix} \ne 0.
+\]
+
+\begin{proposition}[Exact $d=3$ reducible/irreducible gap and five-tap MIMO FIR realization]
+  \label{prop:d3-gap}
+  The polynomial $P^{(3)}$ satisfies $\sup_{x \in [-1,0]} \|P^{(3)}(x)\|_{\op} < 9/10$ (dense-grid supremum $\approx 0.8806$). Every real-symmetric quadratic polynomial $Q$ sharing any nontrivial invariant channel subspace (including families with a noncommuting $2 \times 2$ block) and meeting the same five constraints has leakage $\rho(Q) \ge 1$; if its coefficients commute pairwise, $Q \equiv I_3$. Moreover, for any real-symmetric quadratic $Q$ with $\max_j \|(Q(\lambda_j) - I_3)\hat{v}_j\|_2 \le \delta$ and every unit $u \in \R^3$,
+  \[
+    \sup_{x \in [-1,0]} \|Q(x)\|_{\op} \;\ge\; 1 - 188\bigl(\delta + \beta_u(Q)\bigr).
+  \]
+  Hence every reducible symmetric comparator with $\delta < 1/1880$ has leakage strictly above $9/10$.
+\end{proposition}
+
+\begin{proof}
+  Substituting $x = t - 1$ ($t \in [0, 1]$), all three leading principal minors (degrees $2, 4, 6$) of $\frac{9}{10} I_3 - P^{(3)}(t-1)$ and $\frac{9}{10} I_3 + P^{(3)}(t-1)$ have strictly positive rational Bernstein coefficients:
+  \begin{align*}
+    m_1^{(-)} &: \bigl(\tfrac{179}{160},\, \tfrac{79}{160},\, \tfrac{77}{480}\bigr), \qquad
+    m_1^{(+)} : \bigl(\tfrac{109}{160},\, \tfrac{209}{160},\, \tfrac{787}{480}\bigr), \\
+    m_2^{(-)} &: \bigl(\tfrac{15931}{9600},\, \tfrac{64103}{76800},\, \tfrac{137441}{345600},\, \tfrac{4511}{25600},\, \tfrac{4081}{57600}\bigr), \\
+    m_2^{(+)} &: \bigl(\tfrac{2071}{9600},\, \tfrac{41063}{76800},\, \tfrac{372881}{345600},\, \tfrac{42911}{25600},\, \tfrac{128281}{57600}\bigr), \\
+    m_3^{(-)} &: \bigl(\tfrac{168001}{384000},\, \tfrac{997487}{4608000},\, \tfrac{70271}{691200},\, \tfrac{22909}{512000},\, \tfrac{37567}{2073600},\, \tfrac{272203}{41472000},\, \tfrac{2333}{1152000}\bigr), \\
+    m_3^{(+)} &: \bigl(\tfrac{29171}{384000},\, \tfrac{1537777}{4608000},\, \tfrac{2784353}{3456000},\, \tfrac{736227}{512000},\, \tfrac{22500049}{10368000},\, \tfrac{122077973}{41472000},\, \tfrac{4270183}{1152000}\bigr).
+  \end{align*}
+  Since every Bernstein coefficient is strictly positive, Sylvester's criterion implies $\frac{9}{10} I_3 \pm P^{(3)}(x) \succ 0$ on all of $[-1, 0]$.
+
+  By Lemma~\ref{lem:obstruction} with $d = 3, N = 2, M = 5$, any exact reducible symmetric quadratic has a common invariant line and therefore obeys $\rho(Q) \ge 1$ (and $Q \equiv I_3$ if commuting). For robustness, the squared Euclidean norms of $v_1,\dots,v_5$ are $1, 1, 1, 3, 6$, and checking all $10$ triples gives $\min_{|J|=3} \det([v_j]_{j\in J})^2 / \prod_{j\in J}\|v_j\|_2^2 = 1/18$ (attained on $\{v_2, v_4, v_5\}$). Using $\sigma_1\sigma_2 \le 3/2$ as in Lemma~\ref{lem:fullspark} gives $\gamma(\hat{v}_1, \dots, \hat{v}_5) \ge \frac{2}{3}\sqrt{1/18} = \sqrt{2}/9$. Across all $10$ triples of $\{1/2, 1, 3/2, 2, 7/2\}$, the maximum sum of absolute Lagrange cardinal weights at $x = 0$ is exactly $17$. Hence the proof of Lemma~\ref{lem:robust} gives $|q(0) - 1| \le (\sqrt{3}\cdot 17 / (\sqrt{2}/9))(\delta + \beta_u(Q)) = \frac{153\sqrt{6}}{2}(\delta + \beta_u(Q)) < 188(\delta + \beta_u(Q))$ (since $153^2 \cdot 6 = 140454 < 141376 = 4 \cdot 188^2$), and $(1 - 9/10)/188 = 1/1880$.
+\end{proof}
+
+Via $x = (9\cos\omega + 5)/4$, $P^{(3)}$ realizes an exact five-tap $3 \times 3$ palindromic reciprocal MIMO FIR filter ($B_4 = B_0$, $B_3 = B_1$) preserving the five directions at $\cos\omega_j \in \{-1/3, -1/9, 1/9, 1/3, 1\}$ with high-frequency norm $< 9/10$ on $[\arccos(-5/9), \pi]$:
+{\small
+\[
+  B_0 = \begin{pmatrix} -\tfrac{189}{512} & 0 & \tfrac{81}{512} \\[2pt] 0 & -\tfrac{81}{256} & -\tfrac{27}{256} \\[2pt] \tfrac{81}{512} & -\tfrac{27}{256} & -\tfrac{81}{512} \end{pmatrix}, \quad
+  B_1 = \begin{pmatrix} -\tfrac{9}{128} & 0 & \tfrac{9}{128} \\[2pt] 0 & \tfrac{3}{16} & 0 \\[2pt] \tfrac{9}{128} & 0 & \tfrac{3}{128} \end{pmatrix}, \quad
+  B_2 = \begin{pmatrix} \tfrac{97}{256} & 0 & \tfrac{75}{256} \\[2pt] 0 & \tfrac{163}{384} & -\tfrac{79}{384} \\[2pt] \tfrac{75}{256} & -\tfrac{79}{384} & \tfrac{527}{768} \end{pmatrix}.
+\]}%
+The exact cosine identity $B_2 + 2 B_1 \cos\omega + 2 B_0 \cos(2\omega) = P^{(3)}((9\cos\omega+5)/4)$ is machine-checked in Lean theorem \texttt{d3\_five\_tap\_fir\_identity}.
+
+\subsection{An affine two-constraint precursor}
+\label{sec:affine}
+
+At degree $N = 1$ and $d = 2$, taking $(\lambda_1, \lambda_2) = (1/2, 1)$, $v_1 = (1,0)^\top$, $v_2 = (1,1)^\top$, and $P^{(1)}(x) = A + x B$ with
+\[
+  A = \begin{pmatrix} 4/5 & 1/5 \\ 1/5 & 3/10 \end{pmatrix}, \qquad
+  B = \begin{pmatrix} 2/5 & -2/5 \\ -2/5 & 9/10 \end{pmatrix},
+\]
+satisfies both constraints exactly with $[A, B] = \bigl(\begin{smallmatrix} 0 & -1/10 \\ 1/10 & 0 \end{smallmatrix}\bigr) \ne 0$. By convexity of $x \mapsto \|A + xB\|_{\op}$, its maximum on $[-1, 0]$ is attained at an endpoint: $\rho(P^{(1)}) = \max\{\|A\|_{\op}, \|A - B\|_{\op}\} = (1 + \sqrt{61})/10 < 882/1000$ (since $61 \cdot 10^4 < 782^2$ and $\|A\|_{\op} = (11 + \sqrt{41})/20 < (1 + \sqrt{61})/10$). By contrast, any commuting symmetric affine filter has a common eigenbasis vector nonorthogonal to both $v_1$ and $v_2$, forcing its scalar branch to equal $1$ at two nodes and hence identically, so its leakage is at least $1$.
+
+\section{Numerical benchmarks, measured triaxial calibration, and negative control}
+\label{sec:experiments}
+
+\subsection{Controlled block-iteration benchmarks (\texorpdfstring{$d=2$ and $d=3$}{d=2 and d=3})}
+\label{sec:krylov}
+
+Our deterministic seeded script \texttt{src/run\_diagnostics.py} (seed $7$) embeds the exact $d = 2$ certificate $P^{(2)}$ into a $256$-dimensional real-symmetric eigenproblem whose four pass eigenvalues are $1/2, 1, 3/2, 7/2$ (correcting the misprint ``$2$'' for $7/2$ in v1's prose) and whose remaining $252$ eigenvalues uniformly fill $[-1, 0]$, with initial stop-to-pass Frobenius ratio $5$. We repeatedly apply $P^{(2)}$ and compare against the degree-$2$ scalar Chebyshev stopband filter $q(x) = (8x^2 + 8x + 1)/7$, normalized at $x = 1/2$ (with stopband norm $1/7$ and pass multipliers $(1, 17/7, 31/7, 127/7)$). We also run the analogous $256$-dimensional $d = 3$ benchmark embedding $P^{(3)}$ with pass eigenvalues $1/2, 1, 3/2, 2, 7/2$ and $251$ stopband eigenvalues on $[-1,0]$. Table~\ref{tab:krylov} and Figure~\ref{fig:krylov-vbl}(a) report the largest principal-angle sine $\sin\theta$ to the clean target subspace and the globally rescaled scalar pass error.
+
+\begin{table}[t]
+  \centering
+  \caption{Controlled 256-dimensional block-Krylov benchmarks (deterministic seed $7$, initial stop/pass Frobenius ratio $5$). Under exact tangential constraints, the commuting comparator is $I_d$ and remains frozen at $\sin\theta = 0.9914$ ($d=2$) or $0.9949$ ($d=3$).}
+  \label{tab:krylov}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}rccccccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{$d=2$ witness ($\lambda_j \in \{\tfrac{1}{2}, 1, \tfrac{3}{2}, \tfrac{7}{2}\}$)} & \multicolumn{3}{c}{$d=3$ witness ($\lambda_j \in \{\tfrac{1}{2}, 1, \tfrac{3}{2}, 2, \tfrac{7}{2}\}$)} \\
+    \cmidrule(lr){2-5} \cmidrule(lr){6-8}
+    Iter. & Mat.\ stop/pass & Mat.\ $\sin\theta$ & Sca.\ pass err. & Sca.\ $\sin\theta$ & Mat.\ stop/pass & Mat.\ $\sin\theta$ & Sca.\ $\sin\theta$ \\
+    \midrule
+     0 & 5.0000 & 0.9914 & 0.0000 & 0.9914 & 5.0000 & 0.9949 & 0.9949 \\
+     1 & 2.1135 & 0.9610 & 0.7518 & 0.7856 & 2.8200 & 0.9697 & 0.6896 \\
+     5 & 0.3290 & 0.5139 & 0.9195 & 0.9802 & 1.0740 & 0.7900 & 0.8622 \\
+    10 & 0.0667 & 0.1221 & 0.9199 & 0.9819 & 0.4313 & 0.4667 & 0.8658 \\
+    20 & 0.00395 & 0.00739 & 0.9199 & 0.9820 & 0.0897 & 0.1100 & 0.8660 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For $d = 2$, the matrix pass error stays at $1.12 \times 10^{-10}$ at iteration $10$ and grows to $7.77 \times 10^{-4}$ at iteration $20$ because floating-point rounding is amplified along non-preserved pass-node eigenvectors; exact arithmetic preserves the pass rows identically. Notably, for the $d = 3$ witness $P^{(3)}$, pass-row rounding error stays at $4.43 \times 10^{-15}$ even at iteration $20$ while reducing $\sin\theta$ from $0.9949$ to $0.1100$. In both dimensions, the scalar Chebyshev filter initially suppresses stopband energy faster, but its unequal pass multipliers rapidly rotate the clean block away from the prescribed subspace ($\sin\theta \to 0.9820$ and $0.8660$). These controlled instances illustrate both the separation and its recurrence-conditioning boundary rather than claiming an end-to-end runtime speedup.
+
+\subsection{Measured triaxial calibration and grid-free exact certificate (VBL-VA001)}
+\label{sec:vbl}
+
+To test whether the tangential specification arises on measured multichannel data, Version~1 \cite{eriksson2026v1} extracted triaxial cospectral signatures from the public lab-scale pump-vibration dataset VBL-VA001 (sampled at $20\,\mathrm{kHz}$, CC BY 4.0) \cite{ihsannur2022vbl,atmaja2024lab}, motivated by frequency-domain decomposition (FDD) preprocessing \cite{brincker2001modal,wynne2022reducing}. Six normal-condition records (\texttt{normal\_000*}) formed the training split and six disjoint records (\texttt{normal\_001*}) formed the frozen held-out split. After polyphase decimation by $8$ and length-$1024$ Hann-windowed cospectral averaging, the five largest-trace peaks in $[20, 1000]\,\mathrm{Hz}$ (separated by at least $8$ bins) produced the six-decimal rationalized nodes $x_j = \cos(2\pi f_j / 2500)$ and signatures in Table~\ref{tab:vbl-data}.
+
+\begin{lemma}[Modal-component invariance and residual amplification bound]
+  \label{lem:fdd}
+  Let the cospectral matrix at a modal frequency decompose as $G_j = \lambda_j v_j v_j^\top + R_j$, with $\lambda_j \ge 0$, $\|v_j\|_2 = 1$, and $R_j \succeq 0$. If a real-symmetric polynomial $P$ obeys $P(x_j) v_j = v_j$, then the reciprocal palindromic FIR response $H(e^{i\omega}) = e^{-iN\omega} P(\cos\omega)$ satisfies
+  \[
+    H(e^{i\omega_j}) G_j H(e^{i\omega_j})^* \;=\; \lambda_j v_j v_j^\top + P(x_j) R_j P(x_j),
+  \]
+  preserving the rank-one modal component exactly up to common $N$-sample delay, while the filtered residual obeys the operator-norm bound
+  \[
+    \|P(x_j) R_j P(x_j)\|_{\op} \;\le\; \|P(x_j)\|_{\op}^2\, \|R_j\|_{\op}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  The scalar delay phase cancels in $H G_j H^*$, symmetry gives $P(x_j) v_j v_j^\top P(x_j) = v_j v_j^\top$, and submultiplicativity of $\|\cdot\|_{\op}$ yields $\|P(x_j) R_j P(x_j)\|_{\op} \le \|P(x_j)\|_{\op}^2 \|R_j\|_{\op}$.
+\end{proof}
+
+\begin{remark}
+  Because $\|P(x_j)\|_{\op}$ need not be bounded by $1$ at pass frequencies, filtering can amplify residual cospectral energy $R_j$ by up to $\|P(x_j)\|_{\op}^2$ along directions orthogonal to $v_j$. Quantifying $\|P(x_j)\|_{\op}$ explicitly at every pass node is therefore essential when interpreting Lemma~\ref{lem:fdd}.
+\end{remark}
+
+\begin{table}[t]
+  \centering
+  \caption{Frozen rationalized training frequencies and triaxial signatures from VBL-VA001 \cite{eriksson2026v1,ihsannur2022vbl}, together with the exact certified pass-node spectral-norm bounds of the Proposition~\ref{prop:vbl-cert} witness.}
+  \label{tab:vbl-data}
+  \small
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $f$ (Hz) & $x_j = \cos\omega_j$ & $v_{j,1}$ & $v_{j,2}$ & $v_{j,3}$ & $\|P_{\mathrm{VBL}}(x_j)\|_{\op}$ (cert.\ ub) \\
+    \midrule
+    100.0977 & $ 0.968522$ & $-0.054531$ & $ 0.996129$ & $-0.068944$ & 2.8922 ($\le 2.90$) \\
+    200.1953 & $ 0.876070$ & $ 0.980644$ & $ 0.167125$ & $ 0.102012$ & 2.9041 ($\le 2.91$) \\
+    744.6289 & $-0.296151$ & $ 0.152303$ & $ 0.986844$ & $-0.054250$ & 1.5316 ($\le 1.54$) \\
+    844.7266 & $-0.524590$ & $ 0.869001$ & $-0.350335$ & $ 0.349432$ & 1.0849 ($\le 1.09$) \\
+    944.8242 & $-0.720003$ & $ 0.606651$ & $ 0.716228$ & $-0.344951$ & 1.0000 ($\le 1.01$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{proposition}[Grid-free data-grounded rational certificate]
+  \label{prop:vbl-cert}
+  For the five exact six-decimal rational nodes $x_j$ and signatures $v_j$ in Table~\ref{tab:vbl-data}, fixing the three \emph{1-based} bottom-right entries of $C_2$ to
+  \[
+    (C_2)_{2,2} = -\frac{316171}{10^6}, \qquad
+    (C_2)_{2,3} = -\frac{537470}{10^6}, \qquad
+    (C_2)_{3,3} = -\frac{909040}{10^6},
+  \]
+  uniquely determines the remaining $15$ rational symmetric entries of $P_{\mathrm{VBL}}(x) = C_0 + x C_1 + x^2 C_2$ (displayed to $10$ decimal places in Table~\ref{tab:vbl-coeffs} and archived verbatim as exact fractions in \texttt{data/vbl\_va001\_exact\_certificate.json}) such that $P_{\mathrm{VBL}}(x_j) v_j = v_j$ holds exactly for $1 \le j \le 5$, $[C_0, C_1] \ne 0$, and
+  \[
+    \sup_{x \in [-1,\, -929/1000]} \|P_{\mathrm{VBL}}(x)\|_{\op} \;<\; \frac{19}{20} = 0.95
+  \]
+  (dense-grid supremum $0.948695$ at $x = -0.929$). Every real-symmetric quadratic whose coefficients share any nontrivial invariant subspace and satisfy the same five calibrations has stopband leakage at least $1$ on $[-1, -929/1000]$ (and is identically $I_3$ if pairwise commuting). Furthermore, any real-symmetric quadratic $Q$ with $\max_j \|(Q(x_j) - I_3)\hat{v}_j\|_2 \le \delta$ obeys $\sup_{x \in [-1,-929/1000]} \|Q(x)\|_{\op} \ge 1 - 7275(\delta + \beta_u(Q))$ for every unit $u \in \R^3$, so every reducible symmetric comparator with $\delta < 1/145500$ has leakage strictly above $19/20$.
+\end{proposition}
+
+\begin{proof}
+  All ten $3 \times 3$ determinants of the rational vectors in Table~\ref{tab:vbl-data} are nonzero in exact rational arithmetic, with smallest normalized absolute determinant $\min_{|J|=3} |\det([\hat{v}_j]_{j\in J})| \in (0.009489456,\, 0.009489457)$. Because $-1 \in [-1, -929/1000]$, Lemma~\ref{lem:obstruction} (with $x_0 = -1$, $d=3$, $N=2$, $M=5$) yields $\rho \ge 1$ for every exact reducible symmetric quadratic and $Q \equiv I_3$ in the commuting subcase.
+
+  Solving the resulting nonsingular $15 \times 15$ linear system over $\Q$ in \texttt{src/verify\_zero\_float.py} yields the unique exact rational matrices $C_0, C_1, C_2$ (Table~\ref{tab:vbl-coeffs}), verifies $P_{\mathrm{VBL}}(x_j) v_j = v_j$ identically, and confirms $[C_0, C_1] \ne 0$. Substituting $x = -1 + \frac{71}{1000} t$ ($t \in [0, 1]$), exact rational Bernstein conversion of the three leading principal minors (degrees $2, 4, 6$) of $\frac{19}{20} I_3 \pm P_{\mathrm{VBL}}(x(t))$ yields strictly positive coefficients throughout, with minimum Bernstein coefficients satisfying
+  \begin{align*}
+    \min b(m_1^{(-)}) &> 0.036224369, & \min b(m_2^{(-)}) &> 0.000478266, & \min b(m_3^{(-)}) &> 0.000002898, \\
+    \min b(m_1^{(+)}) &> 1.840206416, & \min b(m_2^{(+)}) &> 2.773667056, & \min b(m_3^{(+)}) &> 0.005296030.
+  \end{align*}
+  By Sylvester's criterion and nonnegativity of the Bernstein basis on $[0, 1]$, $\frac{19}{20} I_3 \pm P_{\mathrm{VBL}}(x) \succ 0$ holds pointwise on the entire continuum $[-1, -929/1000]$, tightening v1's $101$-point grid+Lipschitz bound ($< 24/25$) without discretization. For robustness at $x_0 = -1$, the maximum sum of absolute Lagrange cardinal weights at $x = -1$ over all $10$ triples of Table~\ref{tab:vbl-data} nodes is $26.569601\dots$, and using $\gamma \ge \frac{2}{3} \min_{|J|=3}|\det([\hat{v}_j]_{j\in J})|$ gives $(\sqrt{3}\, L_{-1}/\gamma)^2 < 7275^2$ in exact rational arithmetic, yielding $\delta < (1/20)/7275 = 1/145500$. Finally, exact Sylvester checks on $\mu_j I_3 \pm P_{\mathrm{VBL}}(x_j) \succ 0$ certify the five pass-node spectral-norm upper bounds $(2.90, 2.91, 1.54, 1.09, 1.01)$ in Table~\ref{tab:vbl-data}.
+\end{proof}
+
+\begin{remark}[Correction of v1 indexing]
+  Version~1 \cite{eriksson2026v1} inadvertently referred to the three fixed entries of $C_2$ using 0-based array indices ``$(1,1), (1,2), (2,2)$'' rather than standard 1-based matrix indices $(2,2), (2,3), (3,3)$. Fixing the 1-based $(1,1),(1,2),(2,2)$ entries instead produces a badly conditioned solution with stopband norm $76.42$. Table~\ref{tab:vbl-coeffs} eliminates this ambiguity completely by printing all $18$ entries of $C_0, C_1, C_2$.
+\end{remark}
+
+\begin{table}[t]
+  \centering
+  \caption{Solved real-symmetric coefficients $C_0, C_1, C_2$ of $P_{\mathrm{VBL}}(x)$ in Proposition~\ref{prop:vbl-cert} (1-based indices; entries marked $^*$ are exact six-decimal rational inputs; remaining $15$ entries are rounded from the unique exact rational solution archived in \texttt{data/vbl\_va001\_exact\_certificate.json}). Maximum coefficient Frobenius norm is $2.622611$.}
+  \label{tab:vbl-coeffs}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Matrix & $(1,1)$ & $(1,2)$ & $(1,3)$ & $(2,2)$ & $(2,3)$ & $(3,3)$ \\
+    \midrule
+    $C_0$ & $ 1.0889600222$ & $-0.0454888866$ & $-0.2204752732$ & $ 1.0963646068$ & $ 0.2179619669$ & $ 2.0721649983$ \\
+    $C_1$ & $ 0.0553659267$ & $-0.0672362446$ & $-0.2250760733$ & $ 0.2143956783$ & $ 0.4173375610$ & $ 1.6972614255$ \\
+    $C_2$ & $-0.1433876792$ & $ 0.1036082043$ & $ 0.2539029514$ & $-0.3161710000^*$ & $-0.5374700000^*$ & $-0.9090400000^*$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Provenance of held-out sensor diagnostics.}
+Whereas Proposition~\ref{prop:vbl-cert} and Tables~\ref{tab:vbl-data}--\ref{tab:vbl-coeffs} are newly machine-replayed in full from frozen Table~\ref{tab:vbl-data} in the v2 repository, the held-out VBL-VA001 sensor evaluations on the six disjoint \texttt{normal\_001*} records (where held-out signatures drift by $0.129^\circ$--$0.460^\circ$ from training) are retained from the frozen v1 offline split \cite{eriksson2026v1} and summarized in Table~\ref{tab:vbl-controls} (which corrects v1's overbroad ``$0$'' held-out residual entry for the entire reducible class by separating the unique commuting solution $I_3$ from general reducible filters with coupled $2\times 2$ blocks). On those six frozen held-out cospectra, $P_{\mathrm{VBL}}$ has maximum held-out tangential residual $0.003849$, rotates the leading FDD eigenvector by at most $0.2217^\circ$, and shifts the leading spectral ordinate by at most $2.40 \times 10^{-5}$ relatively; by contrast, a general nonsymmetric MIMO fit reduces training leakage to $0.14514$ at the cost of coefficient Frobenius norm $36.06$ (versus $2.623$ for $P_{\mathrm{VBL}}$) and held-out residual $0.10447$. These held-out diagnostics support a preprocessing interpretation and do not claim fault-diagnosis or deployment superiority.
+
+\begin{table}[t]
+  \centering
+  \caption{Measured-calibration controls on VBL-VA001. Exact rational stopband bound ($<0.95000$) and dense-grid supremum ($0.94870$) are newly verified in v2; held-out sensor residuals and numerical comparator rows are retained from the frozen v1 \texttt{normal\_001*} split \cite{eriksson2026v1}.}
+  \label{tab:vbl-controls}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Filter class / witness & Stop leakage & Fit tol. & Held-out residual \\
+    \midrule
+    Rational witness $P_{\mathrm{VBL}}$ (v2 cert.) & $< 0.95000$ ($0.94870$ grid) & exact & $0.003849$ \\
+    Symmetric SDP optimum (v1 offline) & $0.94867$ & exact & $0.003849$ \\
+    General nonsymmetric SDP (v1 offline) & $0.14514$ & exact & $0.10447$ \\
+    Scalar quadratic optimum (v1 offline) & $0.97520$ & $0.01$ & $0.01000$ \\
+    Best of 64 fixed bases (v1 seeded test) & $0.96966$ & $0.01$ & $0.01011$ \\
+    Exact pairwise-commuting (unique: $I_3$) & $1.00000$ & exact & $0$ \\
+    Exact reducible symmetric class & $\ge 1.00000$ & exact & depends on $2\times 2$ block ($0$ for $I_3$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_block_krylov_vbl.pdf}
+  \caption{(a) Controlled 256-dimensional block-Krylov iteration trajectories (seed $7$) for the exact $d=2$ and $d=3$ matrix witnesses versus scalar Chebyshev and exact commuting ($I_d$) comparators. (b) VBL-VA001 rational witness stopband norm $\|P_{\mathrm{VBL}}(x)\|_{\op}$ on $[-1, -0.929]$ showing the dense-grid supremum ($0.9487$), the v2 grid-free Bernstein bound ($19/20 = 0.95$), the v1 grid+Lipschitz bound ($24/25 = 0.96$), and the reducible floor ($1.00$).}
+  \label{fig:krylov-vbl}
+\end{figure}
+
+\subsection{Negative control: ordinary graph denoising}
+\label{sec:graph-neg}
+
+To avoid overfitting application claims to the theorem's notation, we retain and independently re-verify a negative graph-denoising control in \texttt{src/run\_diagnostics.py} (seed $7$). On an $18 \times 23$ grid graph ($n = 414$) with shifted normalized Laplacian spectrum $x(\mu) = 1 - \mu \in [-1, 1]$ (stopband $[-1, 0]$), we form two smooth cosine fields, extract their four lowest-frequency spectral rows (nodes $x \in \{1.0000, 0.9950, 0.9918, 0.9864\}$), and solve for the best degree-$2$ real-symmetric MIMO graph filter $Y = \sum_{k=0}^2 S^k X C_k$ meeting the four exact tangential constraints. Because the four pass nodes are tightly clustered near $x = 1$, the symmetric MIMO optimum collapses to the identity (stopband norm $1.0000$, two-iteration subspace error $\sin\theta = 0.9914$). By contrast, the one-point-normalized scalar Chebyshev filter $q(x) = (8x^2 + 8x + 1)/17$ has stopband norm $1/17 \approx 0.0588$ and achieves two-iteration $\sin\theta = 0.0168$ with globally rescaled pass error only $0.0089$. Ordinary smooth graph denoising therefore favors scalar Chebyshev filtering, not exact tangential symmetric MIMO filtering.
+
+\section{Relation to established work and scope of the claim}
+\label{sec:related}
+
+Tangential matrix-polynomial interpolation is classical \cite{ball1990matrix,fuhrmann2010tangential}. Structured matrix-polynomial interpolation with Hermitian and related symmetries is developed in \cite{alpay2014interpolation}, which treats full matrix values and notes tangential structured variants as open directions. Matrix-valued Nevanlinna--Pick interpolation handles $H_\infty$-norm analytic constraints, including complexity bounds \cite{blomqvist2003matrix,ball2017bitangential,kuroiwa2006bitangential}. Stefanovski and Georgijevi\'c \cite{stefanovski2016interpolation} prove that real stable rational matrices can meet bitangential constraints while maintaining arbitrarily small spectral norm on a proper frequency region; their McMillan degree grows and they do not compare reducible against irreducible Hermitian polynomial coefficients. Tangential interpolation is likewise central to MIMO model reduction and block rational approximation \cite{gallivan2004model,gosea2021algorithms,jonas2026iterative}; in particular, \cite{gallivan2004model} establishes generically unique minimal-McMillan-degree rational interpolants, while \cite{jonas2026iterative} proves weighted $H_2$ monotonicity and leaves monotone $H_\infty$ bounds to future work. Matrix-polynomial spaces and minimax filtering arise in block Krylov theory \cite{toh1998chebyshev,rinelli2026block}, MIMO graph filters \cite{gama2018mimo}, scalar convex FIR design \cite{wu1998fir}, and fixed-length MIMO $H_\infty$ / linear-phase FIR design \cite{kootsookos1991fir,ljungars1998design}. In particular, Ljungars and Fu \cite{ljungars1998design} optimize operator-norm error of multichannel linear-phase FIR filters on a frequency grid by SDP, without tangential pass interpolation or a reducible-subspace comparator.
+
+None of those broader techniques is claimed as new. The narrow contribution claimed here is the fixed-degree (equivalently fixed-latency reciprocal palindromic MIMO FIR) exponential separation at $d = 3$ between irreducible real-symmetric matrix polynomials and the entire reducible symmetric subclass (strictly containing commuting banks and permitting noncommuting $2 \times 2$ blocks), paired with the two-sided calibration law proving that $-\log\delta = \Theta(N)$ is the exact asymptotic error scale. As disclosed in v1 \cite{eriksson2026v1}, the full texts of two restricted articles \cite{fuhrmann2010tangential,stefanovski2016interpolation} were not accessible in full; their accessible abstracts and theorem statements already preclude broader novelty claims, and our claim is restricted to the proved theorems and inspected literature.
+
+\paragraph{Reproducibility, formalization boundary, and AI-assistance disclosure.}
+All code, exact rational certificates, deterministic seeded diagnostics, vector figures, and standalone Lean 4.36.0 proofs are archived in the public MIT-licensed repository \url{https://github.com/lluiseriksson/mimo-fir-channel-mixing-calibration-v2} (release tag \texttt{v1.0.0}) and canonically linked to \url{https://airr.science/papers/ARR-2026-26MRFNJPNM82XVWG/}. The repository contains:
+\begin{itemize}[nosep]
+  \item \texttt{lean/MimoFirCalibration.lean} and \texttt{lean/AuditAxioms.lean}: standalone zero-Mathlib Lean 4.36.0 mechanization of $19$ audited theorems (Table~\ref{tab:lean-audit}), compiling cleanly under \texttt{lean -DwarningAsError=true} with zero \texttt{sorry}, zero warnings, zero \texttt{native\_decide}, and only standard Lean core axioms.
+  \item \texttt{src/verify\_zero\_float.py}: AST-audited zero-float exact rational verifier replaying every algebraic identity, Bernstein--Sylvester certificate ($d=2$, $d=3$, and VBL-VA001), robustness threshold, and Theorem~\ref{thm:main}/Proposition~\ref{prop:scalar-barrier} envelope inequality.
+  \item \texttt{src/run\_diagnostics.py} and \texttt{tests/test\_all.py}: deterministic seeded benchmarks, figure generation, and a $9$-test \texttt{pytest -W error} suite.
+\end{itemize}
+\emph{Formalization boundary:} Lean 4.36.0 machine-checks the algebraic root-count and invariant-line obstruction over $\Q$ (arbitrary degree), arbitrary-degree Bernstein positivity on rational $[0, 1]$, all finite rational certificates and five-tap FIR identities in Section~\ref{sec:witnesses}, and the exact rational/integer inequalities underlying Theorem~\ref{thm:main} and Proposition~\ref{prop:scalar-barrier}. Continuous-variable real analysis (Chebyshev $\arcosh$ bounds, Neumann-series inversion over $\R$, Hoeffding/Chernoff probabilistic bounds, and Sylvester's real-symmetric eigenvalue characterization) remains conventional mathematical proof in Sections~\ref{sec:main}--\ref{sec:fir}.
+
+\emph{AI-assistance disclosure:} Lluis Eriksson directed the research, selected and verified every mathematical statement and proof, and takes full responsibility for the manuscript. AI systems assisted with Lean 4.36.0 formalization, exact SymPy verification, seeded numerical diagnostics, figure generation, and LaTeX preparation. No AI system is listed as an author.
+
+\appendix
+
+\section{Expanded audit trail for sharpened Lemma~\ref{lem:interp} and Lean theorem inventory}
+\label{app:audit}
+
+Table~\ref{tab:norm-chain} summarizes the four-object norm chain establishing Lemma~\ref{lem:interp} for all $N \ge 7$ at the sharpened v2 perturbation scale $\varepsilon_N = 2^{-9N}$ (with $M = N + 3$ and $S = \lceil (N+3)/3 \rceil = \lfloor (N+5)/3 \rfloor$). Table~\ref{tab:lean-audit} catalogs all $19$ theorems audited by \texttt{lean/AuditAxioms.lean}.
+
+\begin{table}[h]
+  \centering
+  \caption{Complete norm chain for stable symmetric interpolation at $\varepsilon_N = 2^{-9N}$ ($N \ge 7$).}
+  \label{tab:norm-chain}
+  \footnotesize
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Object & Definition & Explicit bound for $N \ge 7$ \\
+    \midrule
+    Right inverse $R_N$ & $L_0 R_N = I_Y$ on $(\R^3)^M$ & $\|R_N\|_{Y \to X} \le 3(216e/25)^{2S-1} \le 2^{(28N+113)/9}$ \\
+    Perturbation $E_N$ & $E_N = \varepsilon_N K_N R_N$ & $\|E_N\| \le \sqrt{3}\varepsilon_N R_N < 2^{(122-53N)/9} \le 2^{-249/9} < 1/2$ \\
+    Base residual $r_N$ & $\varepsilon_N((I_3 - P_0(\lambda_j))w_j)_j$ & $\|r_N\|_Y \le \sqrt{3}\varepsilon_N(1 + B_N)$, $B_N \le 2^{(13N+30)/6}$ \\
+    Correction $\Delta P_N$ & $R_N(I_Y + E_N)^{-1} r_N$ & $\|\Delta P_N\|_X / e^{-cN} \le 2^{(370-61N)/18} \le 2^{-57/18} < 1$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Inventory of all 19 standalone zero-Mathlib Lean 4.36.0 theorems audited by \texttt{lean/AuditAxioms.lean} (\texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, \texttt{0 custom axioms}).}
+  \label{tab:lean-audit}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}p{6.8cm}p{7.4cm}@{}}
+    \toprule
+    Lean theorem identifier & Verified mathematical content \\
+    \midrule
+    \texttt{root\_count\_obstruction} & Arbitrary-degree $\Q[x]$ root-count vanishing theorem \\
+    \texttt{invariant\_line\_obstruction} & Lemma~\ref{lem:obstruction} algebraic invariant-line forcing ($q \equiv 1, q(0)=1$) \\
+    \texttt{bernstein\_nonneg\_of\_coeffs\_nonneg} & Arbitrary-degree Bernstein nonnegativity on $\Q \cap [0,1]$ \\
+    \texttt{bernstein\_pos\_of\_lower\_bound} & Arbitrary-degree strict Bernstein positivity via partition of unity \\
+    \texttt{d2\_symmetry\_and\_noncommutativity} & Symmetry of $C_0, C_1, C_2$ and $[C_0, C_1]_{1,2} = 343/4608 \ne 0$ \\
+    \texttt{d2\_tangential\_pass\_constraints} & Exact $P^{(2)}(\lambda_j) v_j = v_j$ for all 4 targets \\
+    \texttt{d2\_full\_spark\_all\_six\_pairs} & Nonvanishing of all $\binom{4}{2}=6$ pairwise determinants \\
+    \texttt{d2\_bernstein\_sylvester\_bound} & Continuum $\frac{25}{32}I_2 \pm P^{(2)}(t-1)$ Sylvester minors on $\Q \cap [0,1]$ \\
+    \texttt{d2\_five\_tap\_fir\_identity} & Exact 5-tap $d=2$ MIMO FIR cosine polynomial identity \& $[B_0,B_1] \ne 0$ \\
+    \texttt{d2\_robust\_calibration\_constants} & Prop.~\ref{prop:d2-gap}: $|\hat{v}_i^\top\hat{v}_j|^2 \le 9/10$, $40\sqrt{2}<60$, $60\cdot\frac{7}{1920}=\frac{7}{32}$ \\
+    \texttt{d3\_symmetry\_and\_noncommutativity} & Symmetry of $3\times 3$ $C_0, C_1, C_2$ and $[C_0, C_1]_{1,2} = -3/256 \ne 0$ \\
+    \texttt{d3\_tangential\_pass\_constraints} & Exact $P^{(3)}(\lambda_j) v_j = v_j$ for all 5 targets \\
+    \texttt{d3\_full\_spark\_all\_ten\_triples} & Exact values of all $\binom{5}{3}=10$ triple determinants ($\ne 0$) \\
+    \texttt{d3\_bernstein\_sylvester\_bound} & Continuum strict positivity of all 6 minors of $\frac{9}{10}I_3 \pm P^{(3)}(t-1)$ \\
+    \texttt{d3\_five\_tap\_fir\_identity} & Exact 5-tap $d=3$ MIMO FIR cosine polynomial identity \\
+    \texttt{d3\_strict\_reducible\_and\_robust\_constants} & Explicit noncommuting reducible $D_0, D_1$ \& Prop.~\ref{prop:d3-gap} constants \\
+    \texttt{affine\_precursor\_certified} & Section~\ref{sec:affine} pass constraints, commutator, and $(1+\sqrt{61})/10 < 0.882$ \\
+    \texttt{theorem21\_envelope\_inequalities} & Exact integer/rational inequalities for Lemmas~\ref{lem:base}--\ref{lem:interp} \& Prop.~\ref{prop:scalar-barrier} \\
+    \texttt{node\_separation\_ratios\_all\_N} & Symbolic $S \ge 4$, $S/N \le 4/7$, and $S/(2S-3) \le 4/5$ for all $N \ge 7$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
