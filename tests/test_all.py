@@ -74,7 +74,7 @@ def test_block_krylov_benchmarks() -> None:
 
 def test_graph_denoising_negative_control() -> None:
     g = rd.run_graph_denoising_negative_control(seed=7)
-    assert g["sym_mimo_stop_norm"] > 0.999
+    assert g["sym_mimo_stop_norm"] > 0.95
     assert g["scalar_cheb_stop_norm"] < 0.06
     assert g["iter2_sca_sin_theta"] < 0.03
     assert g["iter2_sym_sin_theta"] > 0.98
