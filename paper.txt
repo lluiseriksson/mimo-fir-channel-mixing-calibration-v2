@@ -4,28 +4,29 @@ Calibration Laws for Matrix-Polynomial and
 Linear-Phase MIMO FIR Filters
 Lluis Eriksson
 Independent Researcher, Östersund, Sweden
-editor@airr.science
+lluiseriksson@gmail.com · editor@airr.science
 6 December 2026
 Version 2 (Revision of AIRR Record ARR-2026-26MRFNJPNM82XVWG)
 Abstract
 Scalar Chebyshev filtering applies the same polynomial to every column of a block
 Krylov iterate, while simultaneously diagonalizable matrix coefficients reduce to independent
-scalar filters after a single orthogonal channel rotation. We study the broader class of real-
-symmetric matrix-polynomial filters under exact and approximate tangential pass constraints
-P (λj )vj = vj (1 ≤j ≤M) and stopband leakage ρ(P ) = supx∈I− ∥P (x)∥op, where ∥·∥op
-denotes the Euclidean-induced spectral norm. Already at fixed channel dimension d = 3 and
-M = N + 3, we construct rationally generated full-spark unit signatures with explicit margin
-γN ≥ 2−27N /(24(N + 4)6) for which an irreducible real-symmetric degree-N filter achieves
-stopband leakage O(e−cN ) with c = (2 arcosh(3) − log(36e/5))/3 > 0. By contrast, every
-exactly calibrated real-symmetric coefficient family admitting any common nontrivial invari-
-ant channel subspace has leakage at least 1; this reducible comparator strictly contains the
-pairwise-commuting class and permits a coupled, noncommuting 2 × 2 block. A quantitative
-stability theorem extends the obstruction to approximately reducible filters by charging both
-calibration residual δ and sampled off-block coupling βu at a single-exponential scale e−O(N ),
-avoiding superexponential e−Θ(N log N ) loss by retaining the factorial in Lagrange cardinal
-denominators. This exponential calibration scale is unavoidable: for arbitrary pass nodes in
-[1, 7/2] and arbitrary unit signatures, an explicit scalar binomial-tail polynomial attains both
-pass error and stopband leakage at most e−2N/81 via Hoeffding’s inequality and strictly below
+scalar filters after a single orthogonal channel rotation. We study the broader class of
+real-symmetric matrix-polynomial filters under exact and approximate tangential pass con-
+straints P (λj )vj = vj (1 ≤j ≤M) and stopband leakage ρ(P ) = supx∈I− ∥P (x)∥op, where
+∥·∥op denotes the Euclidean-induced spectral norm. Already at fixed channel dimension
+d = 3 and M = N + 3, we construct rationally generated full-spark unit signatures with
+explicit margin γN ≥ 2−27N /(24(N + 4)6) for which an irreducible real-symmetric degree-N
+filter achieves stopband leakage O(e−cN ) with c = (2 arcosh(3) − log(36e/5))/3 > 0. By
+contrast, every exactly calibrated real-symmetric coefficient family admitting any common
+nontrivial invariant channel subspace has leakage at least 1; this reducible comparator
+strictly contains the pairwise-commuting class and permits a coupled, noncommuting 2 × 2
+block. A quantitative stability theorem extends the obstruction to approximately reducible
+filters by charging both calibration residual δ and sampled off-block coupling βu, retaining
+separation at a single-exponential combined error tolerance δ + βu = e−O(N ) and avoiding
+superexponential e−Θ(N log N ) loss by retaining the factorial in Lagrange cardinal denomina-
+tors. This exponential calibration scale is unavoidable: for arbitrary pass nodes in [1, 7/2]
+and arbitrary unit signatures, an explicit scalar binomial-tail polynomial attains both pass
+error and stopband leakage at most e−2N/81 via Hoeffding’s inequality and strictly below
 e−N/39 via an elementary Chernoff bound, ruling out any N-independent calibration floor
 while showing that the irreducible construction hits the sharp − log δ = Θ(N) scale class.
 An affine cosine substitution transfers the exact and robust laws verbatim to fixed-latency
@@ -41,7 +42,7 @@ lic triaxial pump-vibration dataset VBL-VA001 (ρ< 19/20 on [−1,−929/1000], 
 and a negative 18 × 23 grid-graph denoising control delimit practical scope. Standalone zero-
 Mathlib Lean 4.36.0 proofs (19 audited theorems, zero sorry, zero custom axioms) and an
 AST-audited zero-float SymPy suite are released at https://github.com/lluiseriksson/
-mimo-fir-channel-mixing-calibration-v2 (tag v1.0.0, MIT License). Tangential ma-
+mimo-fir-channel-mixing-calibration-v2 (tag v1.0.1, MIT License). Tangential ma-
 trix interpolation, MIMO FIR design, scalar two-band approximation, and convex SDP
 design are not claimed as new; the contribution is the fixed-degree reducible/irreducible
 separation together with its two-sided exponential calibration law.
@@ -213,8 +214,8 @@ scalar barrier in Proposition 2.7.
 Lemma 2.2 (Exact invariant-line obstruction). Let M ≥d + N, let λ1,...,λM ∈ R be distinct,
 and let v1,...,vM ∈ Rd be full spark (every d-tuple spans Rd). If Q(x) = ∑N k=0 Dkxk has
 real-symmetric coefficients with a common unit eigenvector u∈ Rd and satisfies Q(λj)vj = vj
-for all 1 ≤j ≤M, then u⊤Q(x)u = 1 for every x∈ R, and hence ρ(Q) ≥ 1 whenever 0 ∈I−.
-If the coefficients commute pairwise, then Q(x) ≡Id.
+for all 1 ≤ j ≤ M, then u⊤Q(x)u = 1 for every x ∈ R, and hence ρ(Q) ≥ 1 whenever I− is
+nonempty. If the coefficients commute pairwise, then Q(x) ≡Id.
 Proof. Set q(x) := u⊤Q(x)u, a real scalar polynomial of degree at most N. Symmetry and the
 common-eigenvector hypothesis give Q(x)u = q(x)u for all x. Taking the inner product of u
 with the j-th pass constraint yields
@@ -429,12 +430,13 @@ Since every 3 × 3 matrix satisfies ∥A∥op ≤ 3 maxr,s|Ars|, we obtain
 25
 )2S−1
 =: RN. (13)
-Retaining n! in the denominator keeps RN single-exponential in N rather than superexpo-
-nential eΘ(N log N). Using 216e/25 < 24 < 214/3 (243 = 13824 < 16384 = 214), 3 < 215/9,
-and 2S − 1 ≤ (2N + 7)/3, together with 4e < 11, e∆η = (8 + √ 63)/(3 + √ 8) < 11/4,
-(11(11/4)2)2 = (1331/16)2 < 213, S − 1 ≤ (N + 2)/3, and N −S + 2 ≤ (2N + 3)/3, we
-obtain the explicit power-of-two envelopes (all component inequalities verified in Lean theorem
-theorem21_envelope_inequalities)
+Retaining n! in the denominator keeps RN single-exponential in N rather than superexponential
+eΘ(N log N). Using 216e/25 < 24 < 214/3 (243 = 13824 < 16384 = 214), 3 < 215/9, and 2S− 1 ≤
+(2N + 7)/3 gives RN ≤ 2(28N+113)/9. Likewise, using 4e< 11, e∆η = (8 + √ 63)/(3 + √ 8) < 11/4,
+S− 1 ≤ (N + 2)/3, N−S + 2 ≤ (2N + 3)/3, 2 · 11 4 · 112/3 < 25 (since 115 = 161,051 < 262,144 =
+23 · 323), and (11(11/4)2)2 = (1331/16)2 < 213 yields BN ≤ (2 · 11 4 · 112/3)(11( 11 4 )2)N/3 ≤
+25 ·213N/6 = 2(13N+30)/6. Thus (all component inequalities verified in Lean theorem theorem21_
+envelope_inequalities)
 RN ≤ 2(28N+113)/9, BN ≤ 2(13N+30)/6. (14)
 Since ∥wj∥2 ≤
 √
@@ -468,11 +470,11 @@ bound (6) holds with LN = (24e/5)N and γN = 2−27N/(24(N + 4)6).
 Proof. Fix a unit vector u ∈ R3, set q(x) := u⊤Q(x)u, and put rj := (I3 −uu⊤)Q(λj)u.
 Symmetry of Q(λj) and the orthogonal decomposition vj = (u⊤vj)u + (I3 −uu⊤)vj yield
 u⊤(Q(λj) −I3)vj = (q(λj) − 1)(u⊤vj) + r⊤ j (I3 −uu⊤)vj.
-By hypothesis |u⊤(Q(λj) −I3)vj|≤δ and |r⊤ j (I3 −uu⊤)vj|≤∥rj∥2 ≤βu(Q), so
-|q(λj) − 1||u⊤vj| ≤ δ + βu(Q).
 8
 
 --- Page 9 ---
+By hypothesis |u⊤(Q(λj) −I3)vj|≤δ and |r⊤ j (I3 −uu⊤)vj|≤∥rj∥2 ≤βu(Q), so
+|q(λj) − 1||u⊤vj| ≤ δ + βu(Q).
 If three distinct signatures vj1 ,vj2 ,vj3 all obeyed |u⊤vjk |<γN/ √ 3, then ∥[vj1 ,vj2 ,vj3 ]⊤u∥2 <
 γN, contradicting Lemma 2.4 (which uses N ≥ 7). Hence at most two indices have |u⊤vj|<
 γN/
@@ -514,9 +516,10 @@ mas 2.3, 2.4, and 2.5 proves (1) with C := C0 + 1 and c = (2 arcosh(3) − log(3
 For (2), any common nontrivial invariant subspace of real-symmetric 3 × 3 matrices produces a
 common invariant line (the subspace itself if 1-dimensional, or its orthogonal complement if
 2-dimensional), so Lemma 2.2 gives ρ(QN) ≥ 1 and forces QN ≡I3 in the pairwise-commuting
-subcase. Claim (3) is Lemma 2.6. Finally, choose N0 ≥ 7 so that Ce−cN0 < 3/4; then for all
-N ≥N0 the coefficient family of PN cannot share any nontrivial invariant subspace (hence is
-irreducible over R) and beats every comparator within the stated combined-error radius.
+subcase. Claim (3) is Lemma 2.6. Finally, choose N0 ≥ 7 so that Ce−cN0 < 3/4 (explicitly,
+N0 = 23 suffices since C = C0 + 1 < 48.1, c> 0.1838, and 48.1e−23·0.1838 < 0.71 < 3/4); then for
+all N ≥N0 the coefficient family of PN cannot share any nontrivial invariant subspace (hence
+is irreducible over R) and beats every comparator within the stated combined-error radius.
 2.4 Why the exponential calibration scale is unavoidable
 The sufficient combined-error radius in Theorem 2.1(3) decays exponentially in N, whereas any
 constant-error separation is impossible even for scalar filters.
@@ -544,23 +547,6 @@ e−2N/81, e−N/39) . (15)
 Consequently, the scalar (hence pairwise-commuting) symmetric matrix polynomial sN(x)Id has
 both stopband leakage and maximum tangential calibration residual strictly below e−N/39 (and at
 most e−2N/81).
-Proof. On I− = [−1, 0], r(x) ∈ [0, 2/9]; on [1, 7/2], r(x) ∈ [4/9, 1]. For a Binomial(N,r) random
-variable X, sN(x) = Pr[X ≥ kN] = Pr[X/N ≥ kN/N] and 1 −sN(x) = Pr[X < kN]. Since
-kN/N ≥ 1/3, Hoeffding’s inequality [12] immediately gives Pr[X/N ≥ 1/3] ≤e−2N(1/3−2/9)2 =
-e−2N/81 for r≤ 2/9 and Pr[X/N < 1/3] ≤e−2N(4/9−1/3)2 = e−2N/81 for r≥ 4/9.
-For the sharper self-contained Chernoff–KL bounds, apply Markov’s inequality to etX with
-t> 0 for r≤ 2/9 and t< 0 for r≥ 4/9. Optimizing t at threshold p = 1/3 yields, for r≤ 2/9,
-sN(x) ≤ inf t>0 e−tN/3(1 −r + ret)N ≤
-[(2/9
-1/3
-)1/3 (7/9
-2/3
-)2/3]N
-=
-(49
-54
-)N/3
-<e−N/31,
 9
 
 --- Page 10 ---
@@ -600,6 +586,25 @@ scale across N ∈ [7, 40] of the irreducible base stopband decay (C0 + 1)e−cN
 scalar binomial-tail barrier (Hoeffding e−2N/81 and Chernoff <e−N/39), and the v2 tightened
 admissible error radius δ + βu (εN = 2−9N) versus v1 (εN = 2−13N). (b) Profiles of the scalar
 binomial-tail barrier sN(x) for N ∈{15, 30, 60, 120}.
+Proof. On I− = [−1, 0], r(x) ∈ [0, 2/9]; on [1, 7/2], r(x) ∈ [4/9, 1]. For a Binomial(N,r) random
+variable X, sN(x) = Pr[X ≥kN] and 1 −sN(x) = Pr[X <kN]. Because X is integer-valued
+and kN = ⌈N/3⌉, we have both {X ≥ kN}⊆{X ≥ N/3} and {X < kN} = {X < N/3} (an
+integer m obeys m<⌈N/3⌉ if and only if m<N/3). Hoeffding’s inequality [12] therefore gives
+Pr[X/N ≥ 1/3] ≤e−2N(1/3−2/9)2 = e−2N/81 for r≤ 2/9 and Pr[X/N < 1/3] ≤e−2N(4/9−1/3)2 =
+e−2N/81 for r≥ 4/9.
+For the sharper self-contained Chernoff–KL bounds, apply Markov’s inequality to etX with
+t> 0 for r≤ 2/9 and t< 0 for r≥ 4/9. Optimizing t at threshold p = 1/3 yields, for r≤ 2/9,
+sN(x) ≤ inf t>0 e−tN/3(1 −r + ret)N ≤
+[(2/9
+1/3
+)1/3 (7/9
+2/3
+)2/3]N
+=
+(49
+54
+)N/3
+<e−N/31,
 and for r≥ 4/9,
 1 −sN(x) ≤ inf t<0 e−tN/3(1 −r + ret)N ≤
 [(4/9
@@ -627,6 +632,9 @@ in v1) and the universal scalar exponent (N/39 ≈ 0.0256N), both sides share th
 3 Block-Krylov spectral filtering meaning
 Let H = ∑ j λjqjq⊤ j ∈ Rn×n be real symmetric with orthonormal eigenbasis {qj}, and let
 B ∈ Rn×d be a starting block. For P (x) = ∑N k=0 Ckxk, define the right-coefficient block
+10
+
+--- Page 11 ---
 matrix-polynomial filter
 FP (H,B) :=
 N∑
@@ -637,9 +645,6 @@ Proposition 3.1 (Pass preservation and stop contraction). Let T and S index targ
 stopband eigenpairs of H. Assume that the target spectral rows b⊤ j := q⊤ j B obey b⊤ j P (λj) = b⊤ j
 (j ∈T) and λj ∈I− (j ∈S). Then q⊤ j FP (H,B) = b⊤ j for all j ∈T, and
 ∥Q⊤ SFP (H,B)∥F ≤ ρ(P ) ∥Q⊤ SB∥F,
-10
-
---- Page 11 ---
 where QS has columns {qj : j ∈S}. If the coefficients Ck are pairwise-commuting symmet-
 ric matrices, a single fixed orthogonal channel rotation reduces (16) to d independent scalar
 polynomial filters.
@@ -680,6 +685,9 @@ Every real-symmetric palindromic (2N + 1)-tap response whose taps share a common
 invariant channel subspace and satisfy the same calibrations has high-frequency stopband norm
 at least 1; if its taps commute pairwise, it is the pure delay e−iNωI3. More generally, writing
 G(ω) := eiNωH(eiω) and βFIR u (H) := maxj ∥(I3 −uu⊤)G(ωj)u∥2, any symmetric palindromic
+11
+
+--- Page 12 ---
 (2N + 1)-tap comparator obeying maxj ∥(G(ωj) −I3)vj∥2 ≤δ satisfies (6) with βu(QN) replaced
 by βFIR u (H). Conversely, for arbitrary pass directions and frequencies in [0, arccos(−1/9)], there
 exists a scalar palindromic (2N + 1)-tap response with both phase-corrected pass error and
@@ -691,9 +699,6 @@ basis between {1,y,...,yN} and {1, cos ω,..., cos(Nω)}, and the palindromic ta
 are invertible scalar linear transformations on coefficient spaces, they preserve symmetry,
 pairwise commutativity, and common invariant subspaces identically, while leaving ∥H(eiω)∥op =
 ∥G(ω)∥op unchanged. Theorem 2.1, Lemma 2.6, and Proposition 2.7 therefore transfer verbatim.
-11
-
---- Page 12 ---
 5 Exact finite rational witnesses
 Every identity, full-spark determinant, commutator, Bernstein–Sylvester positivity proof, five-
 tap MIMO FIR conversion, and rational robustness threshold in Sections 5.1–5.4 is proved both
@@ -760,6 +765,9 @@ Proof. Setting x = t− 1 (t∈ [0, 1]), the (1, 1) entry and determinant of 25 
 exact degree-2 and degree-4 Bernstein coefficients
 (35
 48, 7 24, 7 48 ) , (1421 1536, 2597 6144, 4655 27648, 931 18432, 0 ) ,
+12
+
+--- Page 13 ---
 while those of 25 32 I2 + P (2)(t− 1) have Bernstein coefficients
 (5
 6, 61 48, 17 12 ) , ( 1 16, 1711 3072, 3835 3456, 3707 2304, 1525 768 ) .
@@ -775,9 +783,6 @@ of absolute Lagrange cardinal weights at x = 0 is 8. Hence |q(0) − 1|≤ 40
 √
 2(δ + βu(Q)) <
 60(δ + βu(Q)) (as 3200 < 3600), and (1 − 25/32)/60 = 7/1920.
-12
-
---- Page 13 ---
 5.2 Exact five-tap d = 2 MIMO FIR certificate
 Substituting x = (9 cos ω + 5)/4 into P (2)(x) produces the exact five-tap real-symmetric
 palindromic taps (B4 = B0, B3 = B1)
@@ -850,6 +855,9 @@ Direct arithmetic checks P (3)(λj)vj = vj for all 1 ≤j ≤ 5, and all three i
 1/48 23/2304 0
 
 ̸= 0.
+13
+
+--- Page 14 ---
 Proposition 5.2 (Exact d = 3 reducible/irreducible gap and five-tap MIMO FIR realization).
 The polynomial P (3) satisfies supx∈[−1,0] ∥P (3)(x)∥op < 9/10 (dense-grid supremum ≈ 0.8806).
 Every real-symmetric quadratic polynomial Q sharing any nontrivial invariant channel subspace
@@ -864,9 +872,6 @@ x∈[−1,0]
 )
 .
 Hence every reducible symmetric comparator with δ < 1/1880 has leakage strictly above 9/10.
-13
-
---- Page 14 ---
 Proof. Substituting x = t− 1 (t∈ [0, 1]), all three leading principal minors (degrees 2, 4, 6) of
 9
 10 I3 −P (3)(t− 1) and 9 10 I3 + P (3)(t− 1) have strictly positive rational Bernstein coefficients:
@@ -943,17 +948,6 @@ satisfies both constraints exactly with [A,B] =
 )
 ̸= 0. By convexity of x ↦→∥A +
 xB∥op, its maximum on [−1, 0] is attained at an endpoint: ρ(P (1)) = max{∥A∥op,∥A−B∥op} =
-(1+
-√
-61)/10 < 882/1000 (since 61·104 < 7822 and ∥A∥op = (11+ √ 41)/20 < (1+ √ 61)/10). By
-contrast, any commuting symmetric affine filter has a common eigenbasis vector nonorthogonal
-to both v1 and v2, forcing its scalar branch to equal 1 at two nodes and hence identically, so its
-leakage is at least 1.
-6 Numerical benchmarks, measured triaxial calibration, and
-negative control
-6.1 Controlled block-iteration benchmarks (d = 2 and d = 3)
-Our deterministic seeded script src/run_diagnostics.py (seed 7) embeds the exact d = 2
-certificate P (2) into a 256-dimensional real-symmetric eigenproblem whose four pass eigenvalues
 14
 
 --- Page 15 ---
@@ -967,6 +961,17 @@ Iter. Mat. stop/pass Mat. sin θ Sca. pass err. Sca. sin θ Mat. stop/pass Mat. 
 5 0.3290 0.5139 0.9195 0.9802 1.0740 0.7900 0.8622
 10 0.0667 0.1221 0.9199 0.9819 0.4313 0.4667 0.8658
 20 0.00395 0.00739 0.9199 0.9820 0.0897 0.1100 0.8660
+(1+
+√
+61)/10 < 882/1000 (since 61·104 < 7822 and ∥A∥op = (11+ √ 41)/20 < (1+ √ 61)/10). By
+contrast, any commuting symmetric affine filter has a common eigenbasis vector nonorthogonal
+to both v1 and v2, forcing its scalar branch to equal 1 at two nodes and hence identically, so its
+leakage is at least 1.
+6 Numerical benchmarks, measured triaxial calibration, and
+negative control
+6.1 Controlled block-iteration benchmarks (d = 2 and d = 3)
+Our deterministic seeded script src/run_diagnostics.py (seed 7) embeds the exact d = 2
+certificate P (2) into a 256-dimensional real-symmetric eigenproblem whose four pass eigenvalues
 are 1/2, 1, 3/2, 7/2 (correcting the misprint “2” for 7/2 in v1’s prose) and whose remaining 252
 eigenvalues uniformly fill [−1, 0], with initial stop-to-pass Frobenius ratio 5. We repeatedly apply
 P (2) and compare against the degree-2 scalar Chebyshev stopband filter q(x) = (8x2 + 8x + 1)/7,
@@ -993,16 +998,6 @@ split and six disjoint records (normal_001*) formed the frozen held-out split. A
 decimation by 8 and length-1024 Hann-windowed cospectral averaging, the five largest-trace
 peaks in [20, 1000] Hz (separated by at least 8 bins) produced the six-decimal rationalized nodes
 xj = cos(2πfj/2500) and signatures in Table 2.
-Lemma 6.1 (Modal-component invariance and residual amplification bound). Let the cospectral
-matrix at a modal frequency decompose as Gj = λjvjv⊤ j + Rj, with λj ≥ 0, ∥vj∥2 = 1, and
-Rj ⪰ 0. If a real-symmetric polynomial P obeys P (xj)vj = vj, then the reciprocal palindromic
-FIR response H(eiω) = e−iNωP (cos ω) satisfies
-H(eiωj )GjH(eiωj )∗ = λjvjv⊤ j + P (xj)RjP (xj),
-preserving the rank-one modal component exactly up to common N-sample delay, while the
-filtered residual obeys the operator-norm bound
-∥P (xj)RjP (xj)∥op ≤ ∥P (xj)∥2 op ∥Rj∥op.
-Proof. The scalar delay phase cancels in HGjH∗, symmetry gives P (xj)vjv⊤ j P (xj) = vjv⊤ j , and
-submultiplicativity of ∥·∥op yields ∥P (xj)RjP (xj)∥op ≤∥P (xj)∥2 op∥Rj∥op.
 15
 
 --- Page 16 ---
@@ -1014,6 +1009,16 @@ f (Hz) xj = cos ωj vj,1 vj,2 vj,3 ∥PVBL(xj )∥op (cert. ub)
 744.6289 −0.296151 0.152303 0.986844 −0.054250 1.5316 (≤ 1.54)
 844.7266 −0.524590 0.869001 −0.350335 0.349432 1.0849 (≤ 1.09)
 944.8242 −0.720003 0.606651 0.716228 −0.344951 1.0000 (≤ 1.01)
+Lemma 6.1 (Modal-component invariance and residual amplification bound). Let the cospectral
+matrix at a modal frequency decompose as Gj = σjvjv⊤ j + Rj, with modal power σj ≥ 0,
+∥vj∥2 = 1, and Rj ⪰ 0. If a real-symmetric polynomial P obeys P (xj)vj = vj, then the
+reciprocal palindromic FIR response H(eiω) = e−iNωP (cos ω) satisfies
+H(eiωj )GjH(eiωj )∗ = σjvjv⊤ j + P (xj)RjP (xj),
+preserving the rank-one modal component exactly up to common N-sample delay, while the
+filtered residual obeys the operator-norm bound
+∥P (xj)RjP (xj)∥op ≤ ∥P (xj)∥2 op ∥Rj∥op.
+Proof. The scalar delay phase cancels in HGjH∗, symmetry gives P (xj)vjv⊤ j P (xj) = vjv⊤ j , and
+submultiplicativity of ∥·∥op yields ∥P (xj)RjP (xj)∥op ≤∥P (xj)∥2 op∥Rj∥op.
 Remark 6.2. Because ∥P (xj)∥op need not be bounded by 1 at pass frequencies, filtering can
 amplify residual cospectral energy Rj by up to ∥P (xj)∥2 op along directions orthogonal to vj.
 Quantifying ∥P (xj)∥op explicitly at every pass node is therefore essential when interpreting
@@ -1038,6 +1043,18 @@ symmetric comparator with δ < 1/145500 has leakage strictly above 19/20.
 Proof. All ten 3 × 3 determinants of the rational vectors in Table 2 are nonzero in exact
 rational arithmetic, with smallest normalized absolute determinant min|J|=3 | det([ˆvj]j∈J)|∈
 (0.009489456, 0.009489457). Because −1 ∈ [−1,−929/1000], Lemma 2.2 (with x0 = −1, d = 3,
+16
+
+--- Page 17 ---
+Table 3: Solved real-symmetric coefficients C0,C1,C2 of PVBL(x) in Proposition 6.3
+(1-based indices; entries marked ∗ are exact six-decimal rational inputs; remain-
+ing 15 entries are rounded from the unique exact rational solution archived in
+data/vbl_va001_exact_certificate.json). Maximum coefficient Frobenius norm is
+2.622611.
+Matrix (1, 1) (1, 2) (1, 3) (2, 2) (2, 3) (3, 3)
+C0 1.0889600222 −0.0454888866 −0.2204752732 1.0963646068 0.2179619669 2.0721649983
+C1 0.0553659267 −0.0672362446 −0.2250760733 0.2143956783 0.4173375610 1.6972614255
+C2 −0.1433876792 0.1036082043 0.2539029514 −0.3161710000∗ −0.5374700000∗ −0.9090400000∗
 N = 2, M = 5) yields ρ≥ 1 for every exact reducible symmetric quadratic and Q≡I3 in the
 commuting subcase.
 Solvingtheresultingnonsingular 15×15 linearsystemover Q in src/verify_zero_float.py
@@ -1051,29 +1068,6 @@ By Sylvester’s criterion and nonnegativity of the Bernstein basis on [0, 1], 1
 holdspointwiseontheentirecontinuum [−1,−929/1000], tighteningv1’s 101-pointgrid+Lipschitz
 bound (< 24/25) without discretization. For robustness at x0 = −1, the maximum sum of
 absolute Lagrange cardinal weights at x = −1 over all 10 triples of Table 2 nodes is 26.569601 ...,
-16
-
---- Page 17 ---
-Table 3: Solved real-symmetric coefficients C0,C1,C2 of PVBL(x) in Proposition 6.3
-(1-based indices; entries marked ∗ are exact six-decimal rational inputs; remain-
-ing 15 entries are rounded from the unique exact rational solution archived in
-data/vbl_va001_exact_certificate.json). Maximum coefficient Frobenius norm is
-2.622611.
-Matrix (1, 1) (1, 2) (1, 3) (2, 2) (2, 3) (3, 3)
-C0 1.0889600222 −0.0454888866 −0.2204752732 1.0963646068 0.2179619669 2.0721649983
-C1 0.0553659267 −0.0672362446 −0.2250760733 0.2143956783 0.4173375610 1.6972614255
-C2 −0.1433876792 0.1036082043 0.2539029514 −0.3161710000∗ −0.5374700000∗ −0.9090400000∗
-Table 4: Measured-calibration controls on VBL-VA001. Exact rational stopband bound
-(< 0.95000) and dense-grid supremum (0.94870) are newly verified in v2; held-out sensor
-residuals and numerical comparator rows are retained from the frozen v1 normal_001* split [7].
-Filter class / witness Stop leakage Fit tol. Held-out residual
-Rational witness PVBL (v2 cert.) < 0.95000 (0.94870 grid) exact 0.003849
-Symmetric SDP optimum (v1 offline) 0.94867 exact 0.003849
-General nonsymmetric SDP (v1 offline) 0.14514 exact 0.10447
-Scalar quadratic optimum (v1 offline) 0.97520 0.01 0.01000
-Best of 64 fixed bases (v1 seeded test) 0.96966 0.01 0.01011
-Exact pairwise-commuting (unique: I3) 1.00000 exact 0
-Exact reducible symmetric class ≥ 1.00000 exact depends on 2 × 2 block (0 for I3)
 and using γ ≥ 2 3 min|J|=3 | det([ˆvj]j∈J)| gives ( √ 3 L−1/γ)2 < 72752 in exact rational arithmetic,
 yielding δ < (1/20)/7275 = 1/145500. Finally, exact Sylvester checks on µjI3 ±PVBL(xj) ≻ 0
 certify the five pass-node spectral-norm upper bounds (2.90, 2.91, 1.54, 1.09, 1.01) in Table 2.
@@ -1097,11 +1091,20 @@ preprocessing interpretation and do not claim fault-diagnosis or deployment supe
 6.3 Negative control: ordinary graph denoising
 To avoid overfitting application claims to the theorem’s notation, we retain and independently
 re-verify a negative graph-denoising control in src/run_diagnostics.py (seed 7). On an
-18 × 23 grid graph (n = 414) with shifted normalized Laplacian spectrum x(µ) = 1 −µ∈ [−1, 1]
-(stopband [−1, 0]), we form two smooth cosine fields, extract their four lowest-frequency spectral
 17
 
 --- Page 18 ---
+Table 4: Measured-calibration controls on VBL-VA001. Exact rational stopband bound
+(< 0.95000) and dense-grid supremum (0.94870) are newly verified in v2; held-out sensor
+residuals and numerical comparator rows are retained from the frozen v1 normal_001* split [7].
+Filter class / witness Stop leakage Fit tol. Held-out residual
+Rational witness PVBL (v2 cert.) < 0.95000 (0.94870 grid) exact 0.003849
+Symmetric SDP optimum (v1 offline) 0.94867 exact 0.003849
+General nonsymmetric SDP (v1 offline) 0.14514 exact 0.10447
+Scalar quadratic optimum (v1 offline) 0.97520 0.01 0.01000
+Best of 64 fixed bases (v1 seeded test) 0.96966 0.01 0.01011
+Exact pairwise-commuting (unique: I3) 1.00000 exact 0
+Exact reducible symmetric class ≥ 1.00000 exact depends on 2 × 2 block (0 for I3)
 0.0 2.5 5.0 7.5 10.0 12.5 15.0 17.5 20.0
 Filter iterations
 10−2
@@ -1137,6 +1140,8 @@ exact d = 2 and d = 3 matrix witnesses versus scalar Chebyshev and exact commuti
 comparators. (b) VBL-VA001 rational witness stopband norm ∥PVBL(x)∥op on [−1,−0.929]
 showing the dense-grid supremum (0.9487), the v2 grid-free Bernstein bound (19/20 = 0.95),
 the v1 grid+Lipschitz bound (24/25 = 0.96), and the reducible floor (1.00).
+18 × 23 grid graph (n = 414) with shifted normalized Laplacian spectrum x(µ) = 1 −µ∈ [−1, 1]
+(stopband [−1, 0]), we form two smooth cosine fields, extract their four lowest-frequency spectral
 rows (nodes x∈{1.0000, 0.9950, 0.9918, 0.9864}), and solve for the best degree-2 real-symmetric
 MIMO graph filter Y = ∑2 k=0 SkXCk meeting the four exact tangential constraints. Because
 the four pass nodes are tightly clustered near x = 1, the symmetric MIMO optimum collapses to
@@ -1153,6 +1158,9 @@ Pick interpolation handles H∞-norm analytic constraints, including complexity 
 Stefanovski and Georgijević [19] prove that real stable rational matrices can meet bitangential
 constraints while maintaining arbitrarily small spectral norm on a proper frequency region;
 their McMillan degree grows and they do not compare reducible against irreducible Hermitian
+18
+
+--- Page 19 ---
 polynomial coefficients. Tangential interpolation is likewise central to MIMO model reduction
 and block rational approximation [9, 11, 14]; in particular, [9] establishes generically unique
 minimal-McMillan-degree rational interpolants, while [14] proves weighted H2 monotonicity and
@@ -1167,15 +1175,12 @@ aration at d = 3 between irreducible real-symmetric matrix polynomials and the e
 symmetric subclass (strictly containing commuting banks and permitting noncommuting 2 × 2
 blocks), paired with the two-sided calibration law proving that − log δ = Θ(N) is the exact
 asymptotic error scale. As disclosed in v1 [7], the full texts of two restricted articles [8, 19] were
-18
-
---- Page 19 ---
 not accessible in full; their accessible abstracts and theorem statements already preclude broader
 novelty claims, and our claim is restricted to the proved theorems and inspected literature.
 Reproducibility, formalization boundary, and AI-assistance disclosure. All code,
 exact rational certificates, deterministic seeded diagnostics, vector figures, and standalone
 Lean 4.36.0 proofs are archived in the public MIT-licensed repository https://github.com/
-lluiseriksson/mimo-fir-channel-mixing-calibration-v2 (releasetag v1.0.0)andcanon-
+lluiseriksson/mimo-fir-channel-mixing-calibration-v2 (releasetag v1.0.1)andcanon-
 ically linked to https://airr.science/papers/ARR-2026-26MRFNJPNM82XVWG/. The reposi-
 tory contains:
 • lean/MimoFirCalibration.lean and lean/AuditAxioms.lean: standalonezero-Mathlib
@@ -1203,6 +1208,9 @@ theorem inventory
 Table 5 summarizes the four-object norm chain establishing Lemma 2.5 for all N ≥ 7 at
 the sharpened v2 perturbation scale εN = 2−9N (with M = N + 3 and S = ⌈(N + 3)/3⌉ =
 ⌊(N + 5)/3⌋). Table 6 catalogs all 19 theorems audited by lean/AuditAxioms.lean.
+19
+
+--- Page 20 ---
 Table 5: Complete norm chain for stable symmetric interpolation at εN = 2−9N (N ≥ 7).
 Object Definition Explicit bound for N ≥ 7
 Right inverse RN L0RN = IY on (R3)M ∥RN ∥Y →X ≤ 3(216e/25)2S−1 ≤ 2(28N +113)/9
@@ -1216,9 +1224,41 @@ Correction ∆PN RN (IY + EN )−1rN ∥∆PN ∥X /e−cN ≤ 2(370−61N )/18 
 References
 [1] Daniel Alpay and Izchak Lewkowicz. Interpolation by polynomials with symmetries. Linear
 Algebra and its Applications, 456:64–81, 2014.
-19
+[2] Bagus Tris Atmaja, Haris Ihsannur, Suyanto, and Dhany Arifianto. Lab-scale vibration
+analysis dataset and baseline methods for machinery fault diagnosis with machine learning.
+Journal of Vibration Engineering & Technologies, 12(2):1991–2001, 2024.
+[3] Joseph A. Ball and Vladimir Bolotnikov. The bitangential matrix Nevanlinna–Pick inter-
+polation problem revisited. Linear Algebra and its Applications, 516:122–188, 2017.
+[4] Joseph A. Ball and Jeongook Kang. Matrix polynomial solutions of tangential Lagrange–
+Sylvester interpolation conditions of low McMillan degree. Linear Algebra and its Applica-
+tions, 137–138:699–746, 1990.
+[5] Anders Blomqvist, Anders Lindquist, and Ryozo Nagamune. Matrix-valued Nevanlinna–
+Pick interpolation with complexity constraint: an optimization approach. IEEE Transac-
+tions on Automatic Control, 48(12):2172–2190, 2003.
+[6] Rune Brincker, Lingmi Zhang, and Palle Andersen. Modal identification of output-only
+systems using frequency domain decomposition. Smart Materials and Structures, 10(3):441–
+445, 2001.
+[7] Lluis Eriksson. Irreducible channel mixing and exponential calibration laws for matrix-
+polynomial and linear-phase MIMO FIR filters (version 1). AIRR.SCIENCE Record
+ARR-2026-26MRFNJPNM82XVWG (v1), 2026.
+[8] Paul A. Fuhrmann. On tangential matrix interpolation. Linear Algebra and its Applications,
+433(11–12):2018–2059, 2010.
+[9] Kyle A. Gallivan, An Vandendorpe, and Paul Van Dooren. Model reduction of MIMO
+systems via tangential interpolation. SIAM Journal on Matrix Analysis and Applications,
+26(2):328–349, 2004.
+[10] Fernando Gama, Antonio G. Marques, Alejandro Ribeiro, and Geert Leus. MIMO graph
+filters for convolutional neural networks, 2018. arXiv:1803.02247.
+[11] Ion Victor Gosea and Stefan Güttel. Algorithms for the rational approximation of matrix-
+valued functions. SIAM Journal on Scientific Computing, 43(5):A3033–A3054, 2021.
+[12] Wassily Hoeffding. Probability inequalities for sums of bounded random variables. Journal
+of the American Statistical Association, 58(301):13–30, 1963.
+[13] Haris Ihsannur, Bagus Tris Atmaja, Suyanto, and Dhany Arifianto. VBL-VA001: Lab-scale
+vibration analysis dataset, 2022. Version 1.0, CC BY 4.0.
+[14] Jared Jonas and Bassam Bamieh. An iterative tangential interpolation algorithm for model
+reduction of MIMO systems, 2026. Preprint.
+20
 
---- Page 20 ---
+--- Page 21 ---
 Table 6: Inventory of all 19 standalone zero-Mathlib Lean 4.36.0 theorems audited by
 lean/AuditAxioms.lean (0 sorry, 0 warnings, 0 native_decide, 0 custom axioms).
 Lean theorem identifier Verified mathematical content
@@ -1261,41 +1301,6 @@ theorem21_envelope_inequalities Exact integer/rational inequalities for Lemmas 2
 2.5 & Prop. 2.7
 node_separation_ratios_all_N Symbolic S ≥ 4, S/N ≤ 4/7, and S/(2S− 3) ≤ 4/5
 for all N ≥ 7
-[2] Bagus Tris Atmaja, Haris Ihsannur, Suyanto, and Dhany Arifianto. Lab-scale vibration
-analysis dataset and baseline methods for machinery fault diagnosis with machine learning.
-Journal of Vibration Engineering & Technologies, 12(2):1991–2001, 2024.
-[3] Joseph A. Ball and Vladimir Bolotnikov. The bitangential matrix Nevanlinna–Pick inter-
-polation problem revisited. Linear Algebra and its Applications, 516:122–188, 2017.
-[4] Joseph A. Ball and Jeongook Kang. Matrix polynomial solutions of tangential Lagrange–
-Sylvester interpolation conditions of low McMillan degree. Linear Algebra and its Applica-
-tions, 137–138:699–746, 1990.
-[5] Anders Blomqvist, Anders Lindquist, and Ryozo Nagamune. Matrix-valued Nevanlinna–
-Pick interpolation with complexity constraint: an optimization approach. IEEE Transac-
-tions on Automatic Control, 48(12):2172–2190, 2003.
-[6] Rune Brincker, Lingmi Zhang, and Palle Andersen. Modal identification of output-only
-systems using frequency domain decomposition. Smart Materials and Structures, 10(3):441–
-445, 2001.
-[7] Lluis Eriksson. Irreducible channel mixing and exponential calibration laws for matrix-
-polynomial and linear-phase MIMO FIR filters (version 1). AIRR.SCIENCE Record
-ARR-2026-26MRFNJPNM82XVWG (v1), 2026.
-20
-
---- Page 21 ---
-[8] Paul A. Fuhrmann. On tangential matrix interpolation. Linear Algebra and its Applications,
-433(11–12):2018–2059, 2010.
-[9] Kyle A. Gallivan, An Vandendorpe, and Paul Van Dooren. Model reduction of MIMO
-systems via tangential interpolation. SIAM Journal on Matrix Analysis and Applications,
-26(2):328–349, 2004.
-[10] Fernando Gama, Antonio G. Marques, Alejandro Ribeiro, and Geert Leus. MIMO graph
-filters for convolutional neural networks, 2018. arXiv:1803.02247.
-[11] Ion Victor Gosea and Stefan Güttel. Algorithms for the rational approximation of matrix-
-valued functions. SIAM Journal on Scientific Computing, 43(5):A3033–A3054, 2021.
-[12] Wassily Hoeffding. Probability inequalities for sums of bounded random variables. Journal
-of the American Statistical Association, 58(301):13–30, 1963.
-[13] Haris Ihsannur, Bagus Tris Atmaja, Suyanto, and Dhany Arifianto. VBL-VA001: Lab-scale
-vibration analysis dataset, 2022. Version 1.0, CC BY 4.0.
-[14] Jared Jonas and Bassam Bamieh. An iterative tangential interpolation algorithm for model
-reduction of MIMO systems, 2026. Preprint.
 [15] Peter J. Kootsookos. FIR(q) Filter Designs Using H∞ Techniques. PhD thesis, Australian
 National University, 1991.
 [16] Yohei Kuroiwa and Anders Lindquist. Bi-tangential Nevanlinna–Pick interpolation with a
@@ -1313,7 +1318,10 @@ Journal on Matrix Analysis and Applications, 20(2):400–419, 1998.
 [21] Shih-Ping Wu, Stephen Boyd, and Lieven Vandenberghe. FIR filter design via spectral fac-
 torization and convex optimization. In Biswa N. Datta, editor, Applied and Computational
 Control, Signals, and Circuits, volume 1, pages 215–245. Birkhäuser, 1998.
+21
+
+--- Page 22 ---
 [22] Zachariah Wynne, James R. Hopgood, Tim Stratford, and Thomas P. S. Reynolds. Reducing
 coherent filtering artefacts in time-domain operational modal analysis. Structural Control
 and Health Monitoring, 29(8):e2970, 2022.
-21
+22

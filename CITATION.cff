@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or formalization, please cite it using the metadata below."
 type: software
 title: "Irreducible Channel Mixing and Exponential Calibration Laws for Matrix-Polynomial and Linear-Phase MIMO FIR Filters (v2)"
-version: "v1.0.0"
+version: "v1.0.1"
 date-released: "2026-12-06"
 url: "https://airr.science/papers/ARR-2026-26MRFNJPNM82XVWG/"
 repository-code: "https://github.com/lluiseriksson/mimo-fir-channel-mixing-calibration-v2"
