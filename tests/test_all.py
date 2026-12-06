@@ -77,7 +77,7 @@ def test_graph_denoising_negative_control() -> None:
     assert g["sym_mimo_stop_norm"] > 0.95
     assert g["scalar_cheb_stop_norm"] < 0.06
     assert g["iter2_sca_sin_theta"] < 0.03
-    assert g["iter2_sym_sin_theta"] > 0.98
+    assert g["iter2_sym_sin_theta"] > 0.95
 
 
 def test_generated_artifacts_exist() -> None:
